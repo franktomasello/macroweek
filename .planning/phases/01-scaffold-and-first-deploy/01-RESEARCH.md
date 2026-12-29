@@ -655,9 +655,14 @@ and scope calls. Flagged per protocol regardless.
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+> All three were resolved during planning (2026-12-29) and the resolutions are implemented
+> by the Phase 1 plan set. Retained here for the decision trail.
 
 1. **Should criterion 2/4 verification be a `ci.yml` file now instead of hand-run commands?**
+   — **RESOLVED: defer the CI file to Phase 2**; verify criteria 2 and 4 by hand-run scripted
+   commands this sitting. Implemented by Plan 01-05 Task 3. (Softest call in this document.)
    - What we know: Phase 2 owns the full five-grep CI file; this phase's two checks are a
      strict subset of one of those five.
    - What's unclear: whether the developer would rather have *some* CI from commit one
@@ -666,6 +671,9 @@ and scope calls. Flagged per protocol regardless.
      softest call in this document and worth a one-line confirmation in planning.
 
 2. **Exact Supabase org-id and billing-account context.**
+   — **RESOLVED: the D-01 credential-collection task explicitly includes a "confirm or create
+   a Supabase organization" sub-step**, since `--org-id` is a hard requirement for the scripted
+   `projects create` that follows. Implemented by Plan 01-01 Task 2.
    - What we know: `supabase projects create` requires `--org-id`; this is collected during
      the D-01 credential block (the developer's Supabase personal access token implies an
      org already exists or will be created interactively at that point).
@@ -677,6 +685,8 @@ and scope calls. Flagged per protocol regardless.
 
 3. **UptimeRobot monitor target — public root `/` vs. a dedicated unauthenticated
    status endpoint.**
+   — **RESOLVED: point the monitor at the plain public root URL**, sidestepping the unverified
+   free-tier custom-header question entirely. Implemented by Plan 01-05 Task 2.
    - What we know: monitoring the guarded `/api/keep-alive` route would require UptimeRobot
      to send a custom `Authorization` header, which the free tier may not support for
      simple HTTP(S) monitors (paid-tier feature in some configurations).

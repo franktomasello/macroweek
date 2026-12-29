@@ -1,11 +1,22 @@
 ---
 phase: 1
 slug: scaffold-and-first-deploy
-status: draft
-nyquist_compliant: false
+status: approved
+nyquist_compliant: true
 wave_0_complete: false
 created: 2026-12-29
 ---
+
+> **`nyquist_compliant: true`** — set 2026-12-29 after gsd-plan-checker verified checks 8a–8d
+> against all 5 plans: all 14 tasks carry a non-empty `<automated>` verify command, no
+> `MISSING` markers, no watch-mode flags, no E2E suites, sampling continuity satisfied.
+>
+> **`wave_0_complete` stays `false` deliberately.** Wave 0 here is framework-install only
+> (no test files this phase), and that install executes in Plan 01-02 Task 2 — which has not
+> run yet. Nothing in execute-phase gates on this flag (its only consumers are
+> `validate-phase`, which sets it, and `audit-milestone`, whose COMPLIANT verdict separately
+> requires all tasks green), so marking it complete pre-execution would assert something
+> untrue and buy nothing. The executor flips it.
 
 # Phase 1 — Validation Strategy
 
@@ -143,6 +154,6 @@ evidence the scheduler fires. Only the dated dashboard check-back closes this.
 - [ ] Criterion 5 proven by publishable-key `curl`, **not** by the Supabase SQL editor (P10)
 - [ ] No watch-mode flags
 - [ ] Feedback latency < 30s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** approved 2026-12-29 (gsd-plan-checker: 0 blockers)
