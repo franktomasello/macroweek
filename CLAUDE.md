@@ -162,3 +162,24 @@ Keep phases small enough to spec, build, and verify in one sitting.
 that Tuesday's cardio actually shows up under Tuesday. Once a week, compare what the app
 says against what you remember doing. This is the only test for the date-handling and
 logging phases that would actually catch the bug.
+
+<!-- GSD:workflow-start source:GSD defaults -->
+## GSD Workflow Enforcement
+
+Before using Edit, Write, or other file-changing tools, start work through a GSD command so planning artifacts and execution context stay in sync.
+
+Use these entry points:
+- `/gsd-quick` for small fixes, doc updates, and ad-hoc tasks
+- `/gsd-debug` for investigation and bug fixing
+- `/gsd-execute-phase` for planned phase work
+
+Do not make direct repo edits outside a GSD workflow unless the user explicitly asks to bypass it.
+<!-- GSD:workflow-end -->
+
+---
+
+**Note on regenerating this file:** `gsd-sdk query generate-claude-md` will **overwrite the
+Conventions and Architecture sections above with empty placeholders** and re-inflate the
+stack detail from `.planning/research/STACK.md` — including stale magic-link guidance that
+this project deliberately deferred. Do not run it against this file without diffing first.
+Only the `GSD:workflow-*` block above is safe to regenerate.

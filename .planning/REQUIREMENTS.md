@@ -139,17 +139,69 @@ Explicitly excluded. Documented to prevent scope creep and to stop these resurfa
 
 ## Traceability
 
-Populated during roadmap creation.
+Populated during roadmap creation (2026-12-29). Phase numbers refer to `.planning/ROADMAP.md`.
+Research-document labels map as: Phase 1 = P0a, Phase 2 = P0b, Phase 3 = P1, Phase 4 = P2,
+Phase 5 = P3, Phase 6 = P4, Phase 7 = P5, Phase 8 = P6, Phase 9 = P7, Phase 10 = P8.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| *(pending roadmap)* | — | Pending |
+| AUTH-01 | Phase 3 - Sign in and stay signed in | Pending |
+| AUTH-02 | Phase 3 - Sign in and stay signed in | Pending |
+| AUTH-03 | Phase 3 - Sign in and stay signed in | Pending |
+| AUTH-04 | Phase 3 - Sign in and stay signed in | Pending |
+| WEEK-01 | Phase 4 - Week shell and targets | Pending |
+| WEEK-02 | Phase 4 - Week shell and targets | Pending |
+| WEEK-03 | Phase 4 - Week shell and targets | Pending |
+| WEEK-04 | Phase 4 - Week shell and targets | Pending |
+| WEEK-05 | Phase 4 - Week shell and targets | Pending |
+| WEEK-06 | Phase 5 - Log a day (CORE VALUE) | Pending |
+| LOG-01 | Phase 5 - Log a day (CORE VALUE) | Pending |
+| LOG-02 | Phase 5 - Log a day (CORE VALUE) | Pending |
+| LOG-03 | Phase 5 - Log a day (CORE VALUE) | Pending |
+| LOG-04 | Phase 5 - Log a day (CORE VALUE) | Pending |
+| LOG-05 | Phase 5 - Log a day (CORE VALUE) | Pending |
+| LOG-06 | Phase 5 - Log a day (CORE VALUE) | Pending |
+| LOG-07 | Phase 5 - Log a day (CORE VALUE) | Pending |
+| LOG-08 | Phase 5 - Log a day (CORE VALUE) | Pending |
+| CARDIO-01 | Phase 6 - Log cardio | Pending |
+| CARDIO-02 | Phase 6 - Log cardio | Pending |
+| CARDIO-03 | Phase 6 - Log cardio | Pending |
+| CARDIO-04 | Phase 6 - Log cardio | Pending |
+| CARDIO-05 | Phase 6 - Log cardio | Pending |
+| WEIGHT-01 | Phase 5 - Log a day (CORE VALUE) | Pending |
+| WEIGHT-02 | Phase 8 - Trends and bodyweight over time | Pending |
+| WEIGHT-03 | Phase 8 - Trends and bodyweight over time | Pending |
+| WEIGHT-04 | Phase 8 - Trends and bodyweight over time | Pending |
+| WEIGHT-05 | Phase 5 - Log a day (CORE VALUE) | Pending |
+| WEIGHT-06 | Phase 5 - Log a day (CORE VALUE) | Pending |
+| REFLECT-01 | Phase 7 - Close out the week | Pending |
+| REFLECT-02 | Phase 7 - Close out the week | Pending |
+| REFLECT-03 | Phase 7 - Close out the week | Pending |
+| TREND-01 | Phase 8 - Trends and bodyweight over time | Pending |
+| TREND-02 | Phase 8 - Trends and bodyweight over time | Pending |
+| TREND-03 | Phase 8 - Trends and bodyweight over time | Pending |
+| TREND-04 | Phase 8 - Trends and bodyweight over time | Pending |
+| TREND-05 | Phase 8 - Trends and bodyweight over time | Pending |
+| TREND-06 | Phase 8 - Trends and bodyweight over time | Pending |
+| APP-01 | Phase 9 - Install to home screen | Pending |
+| APP-02 | Phase 2 - Foundations and gates | Pending |
+| APP-03 | Phase 4 - Week shell and targets | Pending |
+| APP-04 | Phase 4 - Week shell and targets | Pending |
+| APP-05 | Phase 10 - Hardening and portfolio polish | Pending |
 
 **Coverage:**
 - v1 requirements: 43 total
-- Mapped to phases: 0 — awaiting roadmap
-- Unmapped: 43 ⚠️
+- Mapped to phases: 43 (100%)
+- Unmapped: 0
+- Duplicates (mapped to more than one phase): 0
+
+Phase 1 (Scaffold and first deploy) intentionally carries no requirement — it ships a
+deployed surface and a correct dependency set, neither of which is a user-observable v1
+requirement. Its value is verified by its own success criteria.
+
+**Milestone boundary:** after Phase 5. PROJECT.md's Core Value sentence is true at that
+point; Phases 6-10 are upside.
 
 ---
 *Requirements defined: 2026-12-29*
-*Last updated: 2026-12-29 after initial definition*
+*Last updated: 2026-12-29 after roadmap creation (traceability populated, 43/43 mapped)*

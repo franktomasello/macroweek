@@ -1,0 +1,80 @@
+# Project State
+
+## Project Reference
+
+See: .planning/PROJECT.md (updated 2026-12-29)
+
+**Core value:** At a glance, know how this week is going against the targets you set for it.
+**Current focus:** Phase 1 — Scaffold and first deploy
+
+## Current Position
+
+Phase: 1 of 10 (Scaffold and first deploy)
+Plan: 0 of TBD in current phase
+Status: Ready to plan
+Last activity: 2026-12-29 — Roadmap created; 43/43 v1 requirements mapped across 10 phases
+
+Progress: [░░░░░░░░░░] 0%
+
+## Performance Metrics
+
+**Velocity:**
+- Total plans completed: 0
+- Average duration: —
+- Total execution time: 0.0 hours
+
+**By Phase:**
+
+| Phase | Plans | Total | Avg/Plan |
+|-------|-------|-------|----------|
+| - | - | - | - |
+
+**Recent Trend:**
+- Last 5 plans: —
+- Trend: —
+
+*Updated after each plan completion*
+
+## Accumulated Context
+
+### Decisions
+
+Decisions are logged in PROJECT.md Key Decisions table.
+Recent decisions affecting current work:
+
+- [Roadmap]: Adopted `.planning/research/SUMMARY.md` § Build Order near-verbatim; P0 split into Phase 1 (scaffold + deploy) and Phase 2 (foundations + gates) to respect the one-sitting constraint.
+- [Roadmap]: Base UI confirmed over Radix (`shadcn init --base base`). The 390px hands-on check of `calendar`/`select`/`drawer` is a Phase 2 task, not an open question (D-F closed).
+- [Roadmap]: Bodyweight is in v1 as the **smoothing layer only** — baseline, weekly rate, 30-day change. Goals, milestones, projections are v2. Logging + the pure smoothing module land in Phase 5; every read-out of the smoothed figure lands in Phase 8.
+- [Roadmap]: All three extra schema fields accepted — cardio `duration_minutes` (D-A), `sleep_quality` 1–5 (D-B), `planned_training_days` (D-D).
+- [Roadmap]: Milestone boundary sits after Phase 5. The Core Value sentence becomes true there.
+
+### Pending Todos
+
+[From .planning/todos/pending/ — ideas captured during sessions]
+
+None yet.
+
+### Blockers/Concerns
+
+[Issues that affect future work]
+
+- **Date correctness is risk #1.** Phone + gym + evening sits inside the broken 19:00–midnight window every day, and the bug produces plausible-but-wrong numbers rather than a crash. Structural defence lands in Phase 2 (branded `IsoDate`, TZ test matrix, CI greps); the SQL-side CHECK lands in Phase 4.
+- **The DDL has never been executed.** No local Postgres existed in the research environment. Treat the first `supabase db push` as the verification step; watch the `week_start` CHECK and the composite-PK `onConflict` column lists specifically.
+- **Signup-disable ordering trap (Phase 3).** Sign in once with your own Google account *before* disabling "Allow new users to sign up", or you lock yourself out of your own app.
+- **No automated gate verifies that the numbers are right.** Nothing checks that Tuesday's cardio shows up under Tuesday. Once a week, compare what the app says against what you remember doing — this is part of the phase-verification ritual for Phases 5 and 6, not a backlog item.
+- **Unresolved: Next 16 read-your-writes API** (`updateTag` vs `refresh` vs `revalidatePath`). 30 focused minutes in Phase 5, answered inside the `mutation()` wrapper.
+- **Unresolved: Recharts 3 ↔ shadcn chart selector drift.** Expected 30-minute verification pass in Phase 8 with a phone in hand, in both themes.
+
+## Deferred Items
+
+Items acknowledged and carried forward from previous milestone close:
+
+| Category | Item | Status | Deferred At |
+|----------|------|--------|-------------|
+| *(none)* | | | |
+
+## Session Continuity
+
+Last session: 2026-12-29
+Stopped at: ROADMAP.md and STATE.md written; REQUIREMENTS.md traceability populated
+Resume file: None
