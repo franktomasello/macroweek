@@ -40,7 +40,14 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. The keep-alive cron has executed successfully against production at least twice, each run performing a genuine Postgres write to `keep_alive`, and an independent free uptime monitor reports the URL up.
   4. A request to the keep-alive route without the correct `CRON_SECRET` is rejected, and the secret key prefix appears nowhere in the client bundle.
   5. Migration 001 is applied and `keep_alive` has row level security **enabled with no policies**, so a client holding only the publishable key reads zero rows from it.
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — D-01 credential collection checkpoint + local Node switch to 24.x
+- [ ] 01-02-PLAN.md — Next.js 16 scaffold + pinned Version Pin Table + package legitimacy checkpoint
+- [ ] 01-03-PLAN.md — Public GitHub repo (D-03) + stub keep-alive route + first Vercel deploy + region read-back
+- [ ] 01-04-PLAN.md — Region-matched Supabase project + migration 001 (RLS, no policies) + admin.ts + [BLOCKING] db push
+- [ ] 01-05-PLAN.md — Vercel Cron + UptimeRobot monitor + full verification sweep + dated criterion-3 deferral
 
 Notes: Supabase project must be created in the **same region as the Vercel project**. Answer "No" to both the React Compiler and Cache Components prompts in `create-next-app` (D-J). `src/lib/supabase/admin.ts` is established here as the one sanctioned secret-key module — `import "server-only"` as its first line, imported by exactly one route (D9/D-I).
 
