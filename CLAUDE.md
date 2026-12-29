@@ -55,6 +55,24 @@ Full pinned versions and the "do not install" list: `.planning/research/SUMMARY.
 
 ## Conventions
 
+### Terminology — use MacroWeek's own words
+
+Bodyweight behaviour is modelled on an existing iPhone weight-tracking app, but **none of
+that app's vocabulary may appear in this product** — not in UI copy, route names, component
+names, table columns, or docs intended for users.
+
+| Concept | Use this | Never this |
+|---|---|---|
+| The smoothed bodyweight figure | **Baseline** | "moving average", "trend weight" |
+| A single raw weigh-in | **Scale reading** | "weight entry" |
+| Rate of bodyweight change | **Weekly rate** | "rate of loss" |
+| Change vs. 30 days ago | **30-day change** | — |
+| The smoothing algorithm | *internal only* | never surfaced in UI |
+
+"Exponentially-weighted moving average" is correct and fine **in code and technical
+comments**. It must not reach user-facing copy. Also banned from UI copy: streak language,
+"plateau" framing, and any phrasing implying a measurement the app does not have.
+
 ### Dates — the project's #1 risk
 
 - **Calendar days are never `Date` objects.** Use the branded `IsoDate` string type so
