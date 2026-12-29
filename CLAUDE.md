@@ -1,64 +1,146 @@
 # MacroWeek
 
-A weekly fitness planning and tracking web app. Set macro targets for a week; log
-workouts, cardio, and sleep daily; reflect on the week with notes and hydration at
-the end of it.
+A weekly fitness planning and tracking web app. Set macro targets for a week — separate
+numbers for training days and rest days — then log workouts, cardio, and sleep daily, and
+reflect on the week with notes and hydration at the end of it.
 
 Solo-developer project. Real product first, portfolio piece second.
+
+> **Corrected 2026-12-29** against `.planning/research/SUMMARY.md` § Charter Corrections.
+> Five blocking errors from the original draft are fixed below (Next 15 → 16, `.nvmrc` →
+> `engines.node`, signup must be closed server-side, magic link not viable, TypeScript pin).
+> Treat any pre-2026 tutorial for this stack as wrong until verified.
 
 ## Product scope
 
 **In scope (v1)**
 
-- Set weekly macro targets: carbs, fat, protein, fiber (grams)
+- Set weekly macro targets: carbs, fat, protein, fiber (grams), **separately for training
+  days and rest days** — two rows per week, not eight columns
 - Log cardio sessions by date with calories burned (multiple sessions per day allowed)
-- Log the workout done each day
+- Log the workout done each day as a label + optional note
+- Mark each day training or rest — defaulted from the workout label, manually overridable
 - Log hours of sleep per night
 - End-of-week reflection: free-text notes + hydration notes
-- Weekly review view with trends across weeks
+- Weekly review view, and trends across weeks
 
 **Explicitly NOT in scope (v1)**
 
 - Daily food/macro *intake* logging — macros are targets set weekly, not a food diary
+- Structured exercise logging (sets/reps/load) — schema leaves room, v1 does not build it
 - Payments or subscriptions
-- Social features, sharing, coaching
+- Public signup, social features, sharing, coaching
 - Native mobile apps (the web app is installable as a PWA)
+- **Progress bars or percentages against macro targets** — there is no intake data to
+  measure against, so a bar at 0% implies a measurement that does not exist. Render
+  targets as plain numbers. This is the most likely way this app could accidentally lie.
+- Streak counters — documented to backfire, and hostile to an honest weekly reflection
 
 ## Stack
 
-| Layer | Choice |
-|---|---|
-| Framework | Next.js 15, App Router, TypeScript (strict) |
-| Styling | Tailwind CSS |
-| Components | shadcn/ui |
-| Charts | Recharts |
-| Database | Supabase Postgres |
-| Auth | Supabase Auth — Google OAuth + magic link only, no passwords |
-| Hosting | Vercel (Hobby, free) |
-| Node | 24 LTS (see `.nvmrc`) — do not rely on Node 25 features; Vercel runs LTS |
+| Layer | Choice | Notes |
+|---|---|---|
+| Framework | **Next.js 16.5.3**, App Router, TypeScript strict | NOT 15. Turbopack is default; `middleware.ts` is now **`proxy.ts`**; `cookies()`/`headers()`/`params` are **async-only**; `next lint` removed |
+| Language | **TypeScript 6.0.3** — pinned | `typescript@latest` is **TS 7** (Go-native) and is a hard install failure against `typescript-eslint` / `eslint-config-next` (peer cap `<6.1.0`) |
+| Styling | **Tailwind CSS 4.3.5** | CSS-first config. **No `tailwind.config.js`.** Tokens live in `@theme inline` in `globals.css`; dark mode is `@custom-variant dark (&:is(.dark *))`; colours are **oklch** |
+| Components | **shadcn/ui CLI 4.24.1 on Base UI** (`@base-ui/react`) | NOT Radix. **`Form`/`FormField` no longer exist** — use `Field`. Uses the `cn` package, not a hand-rolled `lib/utils.ts` |
+| Charts | Recharts 3.8.0 (take the shadcn registry pin) | No SSR — every chart file is `"use client"` |
+| Database | Supabase Postgres | |
+| Auth | **Supabase Auth — Google OAuth only in v1** | Magic link is deferred: Supabase's built-in email refuses non-team addresses silently and caps at **2/hour project-wide**. Needs custom SMTP first |
+| Hosting | Vercel (Hobby, free) | Supports Node 26/24/22; **default is 26.x** |
+| Node | **24.x, floor 24.15 — pinned via `engines.node`** | **Vercel does not read `.nvmrc`.** `.nvmrc` is local/CI only; CI must check the two agree |
+| Testing | Vitest 5 + Playwright 1.66 | Playwright is load-bearing: Vitest cannot test async Server Components, so auth, routing, and PWA are only verifiable E2E |
+
+Full pinned versions and the "do not install" list: `.planning/research/SUMMARY.md` § Version Pin Table.
 
 ## Conventions
 
-- TypeScript `strict: true`. No `any` — use `unknown` and narrow.
-- Server Components by default; add `"use client"` only where interactivity requires it.
-- Data access goes through typed helpers in `lib/`, never raw Supabase calls in components.
-- Every table has Row Level Security enabled with a `user_id = auth.uid()` policy.
-  A new table without RLS is a bug, not a TODO.
-- Mobile-first: design at 390px wide, then scale up. This is used on a phone at the gym.
-- Weeks start **Monday**. Store `week_start` as a date; never derive it ad hoc in two places.
-- All dates stored as `date`/`timestamptz`; render in the user's local timezone.
+### Dates — the project's #1 risk
+
+- **Calendar days are never `Date` objects.** Use the branded `IsoDate` string type so
+  `strict: true` turns misuse into a compile error. `new Date("2026-01-05")` parses as UTC
+  midnight and returns the *previous* day west of Greenwich.
+- **Never `toISOString().slice(0,10)`.** Vercel runs UTC, so server-computed "today" is
+  wrong from 19:00 to midnight local — exactly the evening-gym window this app is for.
+- Every Server Action that writes a dated row takes `logDate: IsoDate` as a **required
+  parameter**. No action calls `new Date()` to decide what day it is.
+- Week math lives only in `src/lib/domain/week.ts` — pure, zero-dependency, UTC-anchored.
+  **Do not use `date-fns` for week math** (its `startOfWeek` defaults to Sunday). It is in
+  the tree only as a dependency of `react-day-picker`.
+- Weeks start **Monday**, enforced structurally: `CHECK (extract(isodow from week_start) = 1)`
+  on every week-keyed table, plus a CI grep failing the build if `weekStartsOn` appears in `src/`.
+
+### Database and security
+
+- **`alter table ... enable row level security` is the FIRST line of every table's
+  migration block.** A policy without RLS enabled is completely inert and the table is
+  world-writable via the publishable key — and everything still appears to work.
+- Policy shape is `(select auth.uid()) = user_id`, not `auth.uid() = user_id` — the
+  subquery form hoists to an InitPlan evaluated once per statement instead of per row.
+- Always name the role: `to authenticated`. A policy with no `to` clause defaults to
+  `public`, which includes `anon`.
+- `UPDATE` needs **both** `using` and `with check`. `INSERT` needs `with check`. A missing
+  `with check` writes rows with the wrong `user_id` that are invisible forever.
+- `user_id uuid not null default auth.uid()` on every table — makes the orphan row
+  unrepresentable rather than merely discouraged.
+- Any view is `with (security_invoker = on)`. Without it a view bypasses RLS entirely.
+- The Supabase SQL editor **runs as superuser and bypasses RLS** — "it works in the
+  dashboard" proves nothing. pgTAP deny-cases in CI are the only real verification.
+- **"No passwords" is a config state, not a UI omission** — disable the email/password
+  provider in the dashboard.
+- **"No public signup" must be closed server-side.** The signup endpoint is open by
+  default and the publishable key ships in the browser bundle. Disable "Allow new users to
+  sign up" in the dashboard, pass `shouldCreateUser: false`, and keep an allowlist as a
+  second gate. **Ordering trap: sign in once yourself BEFORE disabling, or you lock
+  yourself out.**
+- Use `sb_publishable_…` / `sb_secret_…` keys. The legacy `anon`/`service_role` JWT keys
+  are deprecated with removal targeted early 2027.
+
+### Architecture
+
+- Import chain is one-way: components → `src/lib/db/*` → `src/lib/supabase/*`. Nothing
+  else may import a Supabase client; enforced by an ESLint `no-restricted-imports` rule.
+- All reads in Server Components. All writes in Server Actions. Route Handlers exist only
+  for third-party browser redirects (OAuth code exchange).
+- **Sanctioned exception:** `src/lib/supabase/admin.ts` holds the secret key for the
+  keep-alive cron only. First line is `import "server-only"`, never prefixed
+  `NEXT_PUBLIC_`, imported by exactly one route. This is deliberate, not drift.
+- No client state management. The database is the server state; URL params hold navigation
+  state (`/week/2026-12-28` is bookmarkable and makes prev/next a plain `<Link>`).
+
+### UI
+
+- **Mobile-first at 390px.** Used one-handed, in a gym, in poor light.
+- Touch targets **44px minimum**. shadcn defaults to 36px (`h-9`) — a `touch` size variant
+  and `Input h-11` must exist *before* the first form is built.
+- **Do not "fix" `Input`'s `text-base md:text-sm`** — the 16px mobile size deliberately
+  prevents iOS zoom-on-focus, which does not zoom back out.
+- **Never `<input type="number">`** — inconsistent mobile keypads, scroll-wheel value
+  mutation, silent clearing. Use `type="text"` with `inputMode="numeric"` or `"decimal"`.
+- `next-themes` with **`attribute="class"`** — load-bearing, not cosmetic. shadcn's chart
+  emits `.dark [data-chart=…]` rules, so `attribute="data-theme"` makes every chart
+  silently keep light-mode colours in dark mode.
+- No component reads the theme in JavaScript. Every colour, including chart colours, is a
+  CSS custom property redefined under `.dark`.
 
 ## Commands
 
-<!-- Filled in during scaffolding. -->
+<!-- Filled in during P0 scaffolding. Note: `lint` is `eslint .` — `next lint` was removed
+     in Next 16, and `next build` no longer lints. `dev`/`build` take no `--turbopack`
+     flag (it is the default). `test` runs under a TZ matrix. -->
 
 ## Workflow
 
-This project uses GSD (`.planning/`) for spec-driven development. As a solo dev with
-no human reviewer, the automated gates are the reviewer — do not skip them:
+Spec-driven development via GSD (`.planning/`). As a solo dev with no human reviewer, the
+automated gates **are** the reviewer — do not skip them:
 
 - `/gsd:review` on plans before executing
 - `/gsd:code-review` and `/security-review` each phase
 - `/gsd:verify-work` for UAT before calling a phase done
 
 Keep phases small enough to spec, build, and verify in one sitting.
+
+**The one gate no automation provides:** nothing verifies that the numbers are *right* —
+that Tuesday's cardio actually shows up under Tuesday. Once a week, compare what the app
+says against what you remember doing. This is the only test for the date-handling and
+logging phases that would actually catch the bug.
