@@ -146,9 +146,9 @@ Populated during roadmap creation.
 | *(pending roadmap)* | — | Pending |
 
 **Coverage:**
-- v1 requirements: 40 total
+- v1 requirements: 43 total
 - Mapped to phases: 0 — awaiting roadmap
-- Unmapped: 40 ⚠️
+- Unmapped: 43 ⚠️
 
 ---
 *Requirements defined: 2026-12-29*
