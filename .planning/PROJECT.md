@@ -112,8 +112,11 @@ and need the Next 16 deltas applied (`SUMMARY.md` § D0).
   `.nvmrc` is local/CI only and CI must verify the two agree. Vercel supports 26/24/22.
 - **Team**: One developer, no reviewer. Phases must be small enough to spec, build, and
   verify in a single sitting.
-- **Security**: Health data, even single-user. Row Level Security on every table, no
-  exceptions. No passwords stored — OAuth and magic link only.
+- **Security**: Health data, even single-user. Row Level Security **enabled** on every
+  table, no exceptions — a policy without `enable row level security` is inert and leaves
+  the table world-writable via the publishable key, with no visible symptom. No passwords
+  stored: Google OAuth only in v1, and the email/password provider disabled in the
+  dashboard rather than merely absent from the UI.
 - **Design**: Light and dark are both first-class and OS-aware. Mobile-first at 390px.
 
 ## Key Decisions
