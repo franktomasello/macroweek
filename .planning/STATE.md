@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 1 context gathered
-last_updated: "2026-12-29T22:47:14.976Z"
-last_activity: 2026-12-29 -- Phase 1 planning complete
+stopped_at: "Phase 01-01 Task 2: D-01 credential-collection checkpoint (human-action, blocking)"
+last_updated: "2026-12-29T23:31:15.142Z"
+last_activity: 2026-12-29 -- Phase 01 execution started
 progress:
   total_phases: 10
   completed_phases: 0
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-29)
 
 **Core value:** At a glance, know how this week is going against the targets you set for it.
-**Current focus:** Phase 1 — Scaffold and first deploy
+**Current focus:** Phase 01 — scaffold-and-first-deploy
 
 ## Current Position
 
-Phase: 1 of 10 (Scaffold and first deploy)
-Plan: 0 of TBD in current phase
-Status: Ready to execute
-Last activity: 2026-12-29 -- Phase 1 planning complete
+Phase: 01 (scaffold-and-first-deploy) — EXECUTING
+Plan: 1 of 5
+Status: Executing Phase 01
+Last activity: 2026-12-29 -- Phase 01 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -82,6 +82,7 @@ None yet.
 - **No automated gate verifies that the numbers are right.** Nothing checks that Tuesday's cardio shows up under Tuesday. Once a week, compare what the app says against what you remember doing — this is part of the phase-verification ritual for Phases 5 and 6, not a backlog item.
 - **Unresolved: Next 16 read-your-writes API** (`updateTag` vs `refresh` vs `revalidatePath`). 30 focused minutes in Phase 5, answered inside the `mutation()` wrapper.
 - **Unresolved: Recharts 3 ↔ shadcn chart selector drift.** Expected 30-minute verification pass in Phase 8 with a phone in hand, in both themes.
+- Phase 01-01 Task 2 blocking checkpoint: developer must run 'vercel login' (CLI not yet installed), confirm 'gh auth status' (already passing), and populate .env.local with SUPABASE_ACCESS_TOKEN, SUPABASE_ORG_ID, UPTIMEROBOT_API_KEY (D-01). Local node was switched to v24.24.0 via nvm for this shell but the switch is shell-scoped and must be repeated by the developer in their own terminal before running later CLI commands.
 
 ## Deferred Items
 
@@ -93,6 +94,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-29T21:51:42.239Z
-Stopped at: Phase 1 context gathered
-Resume file: .planning/phases/01-scaffold-and-first-deploy/01-CONTEXT.md
+Last session: 2026-12-29T23:31:09.455Z
+Stopped at: Phase 01-01 Task 2: D-01 credential-collection checkpoint (human-action, blocking)
+Resume file: .planning/phases/01-scaffold-and-first-deploy/01-01-PLAN.md
