@@ -37,6 +37,10 @@ export async function GET(req: Request) {
   // NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SECRET_KEY are unset, which would make
   // this route 500 with no body and hide region/nodeVersion -- the two fields
   // the deploy step reads back.
+  // Every realistic failure mode here presents as an identical ok:false --
+  // the service_role grant being dropped, the pre-2027 secret-key rotation, or
+  // the Supabase project pausing. With HTTP still 200, status-code monitoring
+  // is blind, so the log line is the ONLY signal. Never swallow it silently.
   let ok = false;
   try {
     const supabase = createAdminClient();
@@ -44,7 +48,20 @@ export async function GET(req: Request) {
       .from("keep_alive")
       .upsert({ id: 1, pinged_at: new Date().toISOString() });
     ok = !error;
-  } catch {
+    if (error) {
+      console.error("keep-alive upsert failed", {
+        code: error.code,
+        message: error.message,
+        details: error.details,
+        hint: error.hint,
+      });
+    }
+  } catch (err) {
+    // createAdminClient() throws outright when the Supabase env vars are unset.
+    console.error(
+      "keep-alive client construction failed",
+      err instanceof Error ? err.message : String(err),
+    );
     ok = false;
   }
 
