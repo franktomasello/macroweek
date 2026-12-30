@@ -143,9 +143,16 @@ comments**. It must not reach user-facing copy. Also banned from UI copy: streak
 
 ## Commands
 
-<!-- Filled in during P0 scaffolding. Note: `lint` is `eslint .` — `next lint` was removed
-     in Next 16, and `next build` no longer lints. `dev`/`build` take no `--turbopack`
-     flag (it is the default). `test` runs under a TZ matrix. -->
+| Script | Command | Notes |
+|---|---|---|
+| `dev` | `next dev` | No `--turbopack` flag — Turbopack is the Next 16 default |
+| `build` | `next build` | Same — no `--turbopack` flag needed |
+| `start` | `next start` | |
+| `lint` | `eslint .` | `next lint` was **removed** in Next 16; `next build` no longer lints either |
+| `typecheck` | `tsc --noEmit` | |
+| `test` | `vitest run` | Empty-app config for now (no test files); first real suite is Phase 2's `week.ts` TZ matrix |
+| `test:e2e` | `playwright test` | Load-bearing, not optional — the only way to verify async Server Components, auth flows, and PWA install |
+| `db:types` | `supabase gen types typescript --remote="$SUPABASE_PROJECT_REF" --schema public > src/lib/database.types.ts` | Regenerates DB types against the linked remote project |
 
 ## Workflow
 
