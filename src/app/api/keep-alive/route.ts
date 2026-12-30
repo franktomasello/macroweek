@@ -32,13 +32,24 @@ export async function GET(req: Request) {
     return new Response("Unauthorized", { status: 401 });
   }
 
-  const supabase = createAdminClient();
-  const { error } = await supabase
-    .from("keep_alive")
-    .upsert({ id: 1, pinged_at: new Date().toISOString() });
+  // `ok: !error` is the designed contract, so a Supabase problem must be
+  // CAPTURED, not thrown. createAdminClient() throws outright when
+  // NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SECRET_KEY are unset, which would make
+  // this route 500 with no body and hide region/nodeVersion -- the two fields
+  // the deploy step reads back.
+  let ok = false;
+  try {
+    const supabase = createAdminClient();
+    const { error } = await supabase
+      .from("keep_alive")
+      .upsert({ id: 1, pinged_at: new Date().toISOString() });
+    ok = !error;
+  } catch {
+    ok = false;
+  }
 
   return Response.json({
-    ok: !error,
+    ok,
     nodeVersion: process.version,
     region: process.env.VERCEL_REGION ?? "unknown",
   });
