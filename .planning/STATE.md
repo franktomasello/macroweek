@@ -150,7 +150,17 @@ Items acknowledged and carried forward from previous milestone close:
 
 | Category | Item | Status | Deferred At |
 |----------|------|--------|-------------|
-| *(none)* | | | |
+| Verification | Criterion 3: keep-alive cron executed >=2x in production (ROADMAP Phase 1) | Deferred — check back 2027-01-01 | 2026-12-30 |
+
+```
+DEFERRED: Criterion 3 (keep-alive cron executed >=2x in production)
+Deployed:     2026-12-30
+Check back:   2027-01-01
+Must be satisfied before: Phase 2's verification gate (/gsd:verify-work for Phase 2)
+Verify via:   Vercel -> project -> Observability -> Schedules -> Cron Jobs ->
+              confirm >=2 successful (2xx) executions, timestamps >=24h apart;
+              UptimeRobot dashboard -> status "up", no downtime since creation.
+```
 
 ## Session Continuity
 
