@@ -53,7 +53,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 01-02-PLAN.md — Next.js 16 scaffold + pinned Version Pin Table + package legitimacy checkpoint
+- [x] 01-02-PLAN.md — Next.js 16 scaffold + pinned Version Pin Table + package legitimacy checkpoint
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -249,7 +249,7 @@ Phase 9 depends only on Phase 2 and may be pulled earlier if wanted, but is sche
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Scaffold and first deploy | 0/TBD | Not started | - |
+| 1. Scaffold and first deploy | 1/5 | In Progress|  |
 | 2. Foundations and gates | 0/TBD | Not started | - |
 | 3. Sign in and stay signed in | 0/TBD | Not started | - |
 | 4. Week shell and targets | 0/TBD | Not started | - |

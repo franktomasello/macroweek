@@ -193,6 +193,10 @@ None — no external service configuration required. (Plan 01-01's credential-co
 - `engines.node` (`24.x`) agrees with `.nvmrc` (`24`) on major version.
 - No blockers introduced by this plan. Plan 01-01's Task 2 credential gate remains the only open blocker in the phase, unchanged.
 
+## Self-Check: PASSED
+
+All created files verified present on disk (`package.json`, `tsconfig.json`, `next.config.ts`, `src/app/page.tsx`, `src/app/layout.tsx`, `src/app/globals.css`, `vitest.config.ts`, `eslint.config.mjs`). Both commits (`988244a` scaffold+pins, `cf450a7` summary) verified present in `git log --oneline --all`.
+
 ---
 *Phase: 01-scaffold-and-first-deploy*
 *Completed: 2026-12-30*

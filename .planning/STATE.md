@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Phase 01-01 Task 2: D-01 credential-collection checkpoint (human-action, blocking)"
-last_updated: "2026-12-29T23:31:15.142Z"
-last_activity: 2026-12-29 -- Phase 01 execution started
+stopped_at: "Completed Phase 01-02 Plan 02: scaffold + pinned dependencies committed"
+last_updated: "2026-12-30T02:24:03.142Z"
+last_activity: 2026-12-30
 progress:
   total_phases: 10
   completed_phases: 0
   total_plans: 5
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 ## Current Position
 
 Phase: 01 (scaffold-and-first-deploy) — EXECUTING
-Plan: 1 of 5
-Status: Executing Phase 01
-Last activity: 2026-12-29 -- Phase 01 execution started
+Plan: 2 of 5
+Status: Ready to execute
+Last activity: 2026-12-30
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [██░░░░░░░░] 20%
 
 ## Performance Metrics
 
@@ -52,6 +52,7 @@ Progress: [░░░░░░░░░░] 0%
 - Trend: —
 
 *Updated after each plan completion*
+| Phase 01 P02 | 35min | 3 tasks | 16 files |
 
 ## Accumulated Context
 
@@ -65,6 +66,8 @@ Recent decisions affecting current work:
 - [Roadmap]: Bodyweight is in v1 as the **smoothing layer only** — baseline, weekly rate, 30-day change. Goals, milestones, projections are v2. Logging + the pure smoothing module land in Phase 5; every read-out of the smoothed figure lands in Phase 8.
 - [Roadmap]: All three extra schema fields accepted — cardio `duration_minutes` (D-A), `sleep_quality` 1–5 (D-B), `planned_training_days` (D-D).
 - [Roadmap]: Milestone boundary sits after Phase 5. The Core Value sentence becomes true there.
+- [Phase 01]: 01-02: Scaffolded into a sibling temp dir then merged, passing --no-react-compiler --no-cache-components explicitly (create-next-app's unflagged default silently enables Cache Components) and --no-agents-md (CLAUDE.md already serves that role).
+- [Phase 01]: 01-02: At Task 3's human-verify gate, typescript pinned exactly to 6.0.3 (no caret), eslint downgraded from ^10 to ^9, and tailwindcss bumped 4.3.3 -> 4.3.5 to match CLAUDE.md's stated pin and the real on-disk peerDependency ceilings.
 
 ### Pending Todos
 
@@ -94,6 +97,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-29T23:31:09.455Z
-Stopped at: Phase 01-01 Task 2: D-01 credential-collection checkpoint (human-action, blocking)
+Last session: 2026-12-30T02:24:03.133Z
+Stopped at: Completed Phase 01-02 Plan 02: scaffold + pinned dependencies committed
 Resume file: .planning/phases/01-scaffold-and-first-deploy/01-01-PLAN.md
