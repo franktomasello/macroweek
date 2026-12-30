@@ -42,7 +42,7 @@ under-reports the rest. This table is the authoritative resume point:
 | 01-02 | **COMPLETE** (3/3, SUMMARY written) | — | — |
 | 01-03 | **COMPLETE** (3/3, SUMMARY written). `vercel link --yes` + `git connect`, `CRON_SECRET` pushed to production, `vercel deploy --prod` live at https://macroweek-mu.vercel.app, region `iad1`/nodeVersion `v24.24.0` captured for 01-04 | — | — |
 | 01-04 | Task 2 (migration 001, admin.ts, route ext) — ran OUT OF ORDER, ahead of Task 1 | Tasks 1, 3 | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_ORG_ID` (match Supabase `--region` to Vercel's `iad1`, confirmed by 01-03) |
-| 01-05 | `vercel.json` cron committed (adf4c86) | Tasks 1(deploy), 2, 3 | `UPTIMEROBOT_API_KEY` (`vercel login` resolved 2026-12-30 — Task 1 deploy no longer blocked on auth, only on sequencing after 01-04) |
+| 01-05 | **Task 1 DONE** — `vercel.json` committed (adf4c86) *before* 01-03 Task 3's `vercel deploy --prod`, so that deploy registered the cron. Verified live: `npx vercel crons ls` → `/api/keep-alive  0 7 * * *`. Do NOT redeploy to "register" it. | Tasks 2, 3 | `UPTIMEROBOT_API_KEY` (Task 2); Task 3's sweep also needs 01-04 complete |
 
 ## Blockers
 
@@ -53,8 +53,16 @@ automated. `gh` is already authenticated (`franktomasello`) and needs no action.
 
 | Credential | Where | Gates |
 |------------|-------|-------|
-| `SUPABASE_ACCESS_TOKEN` + `SUPABASE_ORG_ID` | supabase.com/dashboard/account/tokens + org settings | 01-04 Tasks 1, 3 |
+| `SUPABASE_ACCESS_TOKEN` + `SUPABASE_ORG_ID` | supabase.com/dashboard/account/tokens + org settings — **or** run `supabase login` in a real terminal, after which `supabase orgs list` yields the org id and the env var is unnecessary | 01-04 Tasks 1, 3 |
 | `UPTIMEROBOT_API_KEY` | uptimerobot.com → My Settings → API Settings | 01-05 Task 2 |
+
+**Tested, do not retry:** `vercel login` CAN be driven headlessly — it emits an
+OAuth device URL + code and polls, so an agent can start it and hand the developer
+a one-click link (done successfully 2026-12-30). `supabase login` CANNOT: it exits
+with `LoginMissingTokenError: Cannot use automatic login flow inside non-TTY
+environments`. Its `--session`/`--code` flags only resume a flow a TTY started.
+So Supabase needs either a dashboard-minted PAT or `supabase login` run in the
+developer's own terminal.
 
 `.env.local` already exists (gitignored) with all three keys present as empty
 placeholders plus a populated `CRON_SECRET`. Append values only — never overwrite.
