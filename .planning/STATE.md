@@ -4,7 +4,7 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: "Phase 01-03: Task 3 complete (link, connect, push CRON_SECRET, deploy). Plan 01-03 is now COMPLETE (3/3). Region captured as iad1, nodeVersion v24.24.0. Still blocked: 01-01 Task 2 needs vercel login (now resolved this session) + Supabase/UptimeRobot creds; 01-04 Tasks 1/3 need SUPABASE_ACCESS_TOKEN/SUPABASE_ORG_ID; 01-05 Tasks 2/3 need UPTIMEROBOT_API_KEY."
-last_updated: "2026-12-30T06:18:16.697Z"
+last_updated: "2026-12-30T16:12:09.601Z"
 last_activity: 2026-12-30
 progress:
   total_phases: 10
@@ -81,6 +81,7 @@ incomplete, so marking the phase done would be false.
   it; never `npm install -g` (global installs ignore it and always fail).
 
 - Vercel CLI is `npx vercel` only — the global install path is blocked.
+- 01-04 Task 1 BLOCKED: SUPABASE_ACCESS_TOKEN returns 403 Forbidden on POST /v1/projects. supabase projects create macroweek --org-id kstpgdjrpohcebvtjcpn --db-password *** --region us-east-1 --yes fails with {message:Forbidden}, no scope name given (unlike the earlier GET /v1/organizations 403 which did name organizations_read). Confirmed identically via npx supabase CLI (--debug) and a direct curl POST to https://api.supabase.com/v1/projects -- same bare 403 both ways, not a CLI bug. GET /v1/projects still works (200). Token appears to lack a project-creation write scope. A SUPABASE_DB_PASSWORD was generated via openssl rand -base64 24 and appended to .env.local (gitignored, never printed) for reuse once a capable token is supplied -- do not regenerate it. Needs a new/escalated SUPABASE_ACCESS_TOKEN with project-creation permission, minted at supabase.com/dashboard/account/tokens. Do not retry against alternate endpoints or attempt to widen the token's scope programmatically -- only the developer can mint a new token.
 
 ## Performance Metrics
 
@@ -153,6 +154,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-30T06:18:16.684Z
+Last session: 2026-12-30T16:12:09.593Z
 Stopped at: Phase 01-03: Task 3 complete (link, connect, push CRON_SECRET, deploy). Plan 01-03 is now COMPLETE (3/3). Region captured as iad1, nodeVersion v24.24.0. Still blocked: 01-01 Task 2 needs vercel login (now resolved this session) + Supabase/UptimeRobot creds; 01-04 Tasks 1/3 need SUPABASE_ACCESS_TOKEN/SUPABASE_ORG_ID; 01-05 Tasks 2/3 need UPTIMEROBOT_API_KEY.
-Resume file: .planning/phases/01-scaffold-and-first-deploy/01-04-PLAN.md
+Resume file: None
