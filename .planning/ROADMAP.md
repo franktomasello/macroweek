@@ -61,7 +61,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 01-04-PLAN.md — Region-matched Supabase project + migration 001 (RLS, no policies) + admin.ts + [BLOCKING] db push
+- [x] 01-04-PLAN.md — Region-matched Supabase project + migration 001 (RLS, no policies) + admin.ts + [BLOCKING] db push
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
@@ -249,7 +249,7 @@ Phase 9 depends only on Phase 2 and may be pulled earlier if wanted, but is sche
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Scaffold and first deploy | 2/5 | In Progress|  |
+| 1. Scaffold and first deploy | 3/5 | In Progress|  |
 | 2. Foundations and gates | 0/TBD | Not started | - |
 | 3. Sign in and stay signed in | 0/TBD | Not started | - |
 | 4. Week shell and targets | 0/TBD | Not started | - |
