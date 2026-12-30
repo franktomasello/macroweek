@@ -150,7 +150,7 @@ comments**. It must not reach user-facing copy. Also banned from UI copy: streak
 | `start` | `next start` | |
 | `lint` | `eslint .` | `next lint` was **removed** in Next 16; `next build` no longer lints either |
 | `typecheck` | `tsc --noEmit` | |
-| `test` | `vitest run` | Empty-app config for now (no test files); first real suite is Phase 2's `week.ts` TZ matrix |
+| `test` | `vitest run --passWithNoTests` | `--passWithNoTests` is load-bearing until Phase 2: bare `vitest run` **exits 1** on zero test files, which reads as a failing suite to CI and to GSD's regression gate. Remove the flag once Phase 2's `week.ts` TZ matrix lands |
 | `test:e2e` | `playwright test` | Load-bearing, not optional — the only way to verify async Server Components, auth flows, and PWA install |
 | `db:types` | `supabase gen types typescript --remote="$SUPABASE_PROJECT_REF" --schema public > src/lib/database.types.ts` | Regenerates DB types against the linked remote project |
 
