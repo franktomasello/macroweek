@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Phase 01 blocked on three human-only auth flows (vercel login; SUPABASE_ACCESS_TOKEN + SUPABASE_ORG_ID; UPTIMEROBOT_API_KEY). FOUR plans are partially complete at different tasks -- see the Current Position table and Blockers section, not this field alone. 01-02 is the only complete plan."
-last_updated: "2026-12-30T05:30:00.000Z"
+stopped_at: "Phase 01-03: Task 3 complete (link, connect, push CRON_SECRET, deploy). Plan 01-03 is now COMPLETE (3/3). Region captured as iad1, nodeVersion v24.24.0. Still blocked: 01-01 Task 2 needs vercel login (now resolved this session) + Supabase/UptimeRobot creds; 01-04 Tasks 1/3 need SUPABASE_ACCESS_TOKEN/SUPABASE_ORG_ID; 01-05 Tasks 2/3 need UPTIMEROBOT_API_KEY."
+last_updated: "2026-12-30T06:18:16.697Z"
 last_activity: 2026-12-30
 progress:
   total_phases: 10
   completed_phases: 0
   total_plans: 5
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -26,33 +26,33 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 ## Current Position
 
 Phase: 01 (scaffold-and-first-deploy) — EXECUTING, blocked on credentials
-Plans complete: 1 of 5 (01-02 only). Tasks complete: ~7.5 of 14.
+Plans complete: 2 of 5 (01-02, 01-03). Tasks complete: ~10.5 of 14.
 Last activity: 2026-12-30
 
-Progress: [██░░░░░░░░] 20%
+Progress: [████░░░░░░] 40%
 
-**Do not resume from a single plan.** Four plans are each partially done and
-blocked at different tasks. Earlier executors wrote `stopped_at` last-writer-wins,
-so that field names only 01-04 and under-reports the rest. This table is the
-authoritative resume point:
+**Do not resume from a single plan.** Three plans are each partially (or not at
+all) done and blocked at different tasks. Earlier executors wrote `stopped_at`
+last-writer-wins, so that field names only the most recent plan and
+under-reports the rest. This table is the authoritative resume point:
 
 | Plan | Done | Blocked at | Needs |
 |------|------|-----------|-------|
-| 01-01 | Task 1 (Node v24.24.0, floor verified) | Task 2 | all three credentials below |
+| 01-01 | Task 1 (Node v24.24.0, floor verified) | Task 2 | Supabase + UptimeRobot credentials below (`vercel login` resolved 2026-12-30) |
 | 01-02 | **COMPLETE** (3/3, SUMMARY written) | — | — |
-| 01-03 | Tasks 1–2 (keep-alive stub, public repo pushed) | Task 3 | `vercel login` |
-| 01-04 | Task 2 (migration 001, admin.ts, route ext) — ran OUT OF ORDER, ahead of Task 1 | Tasks 1, 3 | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_ORG_ID` |
-| 01-05 | `vercel.json` cron committed (adf4c86) | Tasks 1(deploy), 2, 3 | `vercel login`, `UPTIMEROBOT_API_KEY` |
+| 01-03 | **COMPLETE** (3/3, SUMMARY written). `vercel link --yes` + `git connect`, `CRON_SECRET` pushed to production, `vercel deploy --prod` live at https://macroweek-mu.vercel.app, region `iad1`/nodeVersion `v24.24.0` captured for 01-04 | — | — |
+| 01-04 | Task 2 (migration 001, admin.ts, route ext) — ran OUT OF ORDER, ahead of Task 1 | Tasks 1, 3 | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_ORG_ID` (match Supabase `--region` to Vercel's `iad1`, confirmed by 01-03) |
+| 01-05 | `vercel.json` cron committed (adf4c86) | Tasks 1(deploy), 2, 3 | `UPTIMEROBOT_API_KEY` (`vercel login` resolved 2026-12-30 — Task 1 deploy no longer blocked on auth, only on sequencing after 01-04) |
 
 ## Blockers
 
-All remaining Phase 01 work is gated on three human-only auth flows. Each mints a
-credential that proves the developer's identity, so none can be automated. `gh` is
-already authenticated (`franktomasello`) and needs no action.
+Remaining Phase 01 work is gated on two human-only auth flows (the third, Vercel
+CLI login, was resolved this session — authenticated as `franktomasello`). Each
+mints a credential that proves the developer's identity, so neither can be
+automated. `gh` is already authenticated (`franktomasello`) and needs no action.
 
 | Credential | Where | Gates |
 |------------|-------|-------|
-| Vercel CLI session | `npx vercel login` (browser/email) | 01-03 Task 3, 01-05 Task 1 deploy |
 | `SUPABASE_ACCESS_TOKEN` + `SUPABASE_ORG_ID` | supabase.com/dashboard/account/tokens + org settings | 01-04 Tasks 1, 3 |
 | `UPTIMEROBOT_API_KEY` | uptimerobot.com → My Settings → API Settings | 01-05 Task 2 |
 
@@ -63,12 +63,15 @@ Phase verification and completion were intentionally NOT run: 4 of 5 plans are
 incomplete, so marking the phase done would be false.
 
 **Environment constraints for any future executor (not in any plan):**
+
 - Node is shell-scoped. Prefix every Bash call running node/npm/npx with
   `export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm use 24` — a fresh shell
   defaults to v25.8.2 and fails the 24.15 floor.
+
 - A gitignored project `.npmrc` redirects npm to a reachable feed. Without it npm
   resolves registry.npmjs.org, which is unreachable here (ENOTCONN). Never commit
   it; never `npm install -g` (global installs ignore it and always fail).
+
 - Vercel CLI is `npx vercel` only — the global install path is blocked.
 
 ## Performance Metrics
@@ -92,6 +95,7 @@ incomplete, so marking the phase done would be false.
 
 *Updated after each plan completion*
 | Phase 01 P02 | 35min | 3 tasks | 16 files |
+| Phase 01 P03 | 20min | 1 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -107,6 +111,8 @@ Recent decisions affecting current work:
 - [Roadmap]: Milestone boundary sits after Phase 5. The Core Value sentence becomes true there.
 - [Phase 01]: 01-02: Scaffolded into a sibling temp dir then merged, passing --no-react-compiler --no-cache-components explicitly (create-next-app's unflagged default silently enables Cache Components) and --no-agents-md (CLAUDE.md already serves that role).
 - [Phase 01]: 01-02: At Task 3's human-verify gate, typescript pinned exactly to 6.0.3 (no caret), eslint downgraded from ^10 to ^9, and tailwindcss bumped 4.3.3 -> 4.3.5 to match CLAUDE.md's stated pin and the real on-disk peerDependency ceilings.
+- [Phase 01-03]: vercel link --yes auto-connects an already-public GitHub repo; explicit vercel git connect is then an idempotent confirmation, not a required second step
+- [Phase 01-03]: ok:false in the keep-alive route's authenticated production response is correct and expected until Plan 04 Task 3 sets Supabase env vars; Task 3's acceptance criteria only check nodeVersion/region/401, not ok
 
 ### Pending Todos
 
@@ -125,7 +131,7 @@ None yet.
 - **Unresolved: Next 16 read-your-writes API** (`updateTag` vs `refresh` vs `revalidatePath`). 30 focused minutes in Phase 5, answered inside the `mutation()` wrapper.
 - **Unresolved: Recharts 3 ↔ shadcn chart selector drift.** Expected 30-minute verification pass in Phase 8 with a phone in hand, in both themes.
 - Phase 01-01 Task 2 blocking checkpoint: developer must run 'vercel login' (CLI not yet installed), confirm 'gh auth status' (already passing), and populate .env.local with SUPABASE_ACCESS_TOKEN, SUPABASE_ORG_ID, UPTIMEROBOT_API_KEY (D-01). Local node was switched to v24.24.0 via nvm for this shell but the switch is shell-scoped and must be repeated by the developer in their own terminal before running later CLI commands.
-- Phase 01-03 Task 3 blocked: vercel login required. Developer is not authenticated to Vercel CLI (npx vercel whoami returns Logged out). Task 1 (stub keep-alive route) and Task 2 (public GitHub repo created and pushed) are complete and committed; Task 3 (vercel link/env add/deploy) cannot proceed without an interactive browser-based vercel login, which only the developer can perform. Resume: run 'vercel login' in your own terminal, then re-invoke the executor for 01-03 Task 3.
+- **RESOLVED 2026-12-30: Phase 01-03 Task 3 complete.** Developer authenticated to Vercel CLI (`npx vercel whoami` → `franktomasello`) between sessions, unblocking this task. `vercel link --yes` created and linked `franktomasellos-projects/macroweek` and auto-connected the GitHub repo; `vercel git connect` confirmed idempotently. `CRON_SECRET` pushed to `production` non-interactively via piped stdin (value never printed). `vercel deploy --prod` is live at `https://macroweek-mu.vercel.app`. Authenticated curl returned `nodeVersion: v24.24.0`, `region: iad1` (captured for 01-04's Supabase `--region` match); unauthenticated curl returned 401 from the route's own bearer check. `PROD_URL` appended to `.env.local`. Plan 01-03 is now COMPLETE (3/3); see `01-03-SUMMARY.md`. One residual observation (not blocking): `vercel project ls` still shows the project's "Node Version" metadata column as `26.x` despite the live function correctly running `v24.24.0` — likely a dashboard-only field, flagged for later verification passes.
 - Phase 01-04 Task 2 executed OUT OF ORDER, ahead of Task 1 (commit 3707aa1): wrote `supabase/migrations/0001_keep_alive.sql` (RLS enabled immediately after create table, zero policies, revoke all from anon/authenticated), `src/lib/supabase/admin.ts` (sanctioned secret-key module, `import "server-only"` literal first line, sole importer is the keep-alive route), and extended `src/app/api/keep-alive/route.ts` (bearer check preserved, upsert gated behind it, `ok: !error` folded into the response). This was safe because all three files read `NEXT_PUBLIC_SUPABASE_URL`/`SUPABASE_SECRET_KEY` from `process.env` at runtime only — no live credential or cloud project was needed to write, lint, typecheck, or build them. `npm run build`, `npm run lint`, and `npm run typecheck` all pass. Added `server-only` as a new npm dependency (Task 2 required it; not previously installed).
 - Phase 01-04 Tasks 1 and 3 BLOCKED: both need `SUPABASE_ACCESS_TOKEN` and `SUPABASE_ORG_ID`, which are present in `.env.local` as empty placeholders only (same D-01 checkpoint noted under 01-01 Task 2 above — still unresolved). Task 1 creates/links the live Supabase project (`supabase projects create`, `supabase link`); Task 3 pushes migration 001 to that live project and pushes remaining secrets to Vercel. Neither can run without the developer populating those two values. Resume: developer populates `SUPABASE_ACCESS_TOKEN` and `SUPABASE_ORG_ID` in `.env.local` (Supabase Dashboard -> Account -> Access Tokens; Dashboard -> Organization settings), then re-invoke the executor for 01-04 Tasks 1 and 3 in order (Task 1 before Task 3 — Task 2 is already done).
 
@@ -139,6 +145,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-30T05:30:00.000Z
-Stopped at: Phase 01-04: Task 2 (migration 001, admin.ts, extended keep-alive route) complete and committed (3707aa1), executed out of order ahead of Task 1. Tasks 1 and 3 BLOCKED on SUPABASE_ACCESS_TOKEN / SUPABASE_ORG_ID — not attempted. No 01-04-SUMMARY.md yet; plan 04 remains in progress, not complete.
+Last session: 2026-12-30T06:18:16.684Z
+Stopped at: Phase 01-03: Task 3 complete (link, connect, push CRON_SECRET, deploy). Plan 01-03 is now COMPLETE (3/3). Region captured as iad1, nodeVersion v24.24.0. Still blocked: 01-01 Task 2 needs vercel login (now resolved this session) + Supabase/UptimeRobot creds; 01-04 Tasks 1/3 need SUPABASE_ACCESS_TOKEN/SUPABASE_ORG_ID; 01-05 Tasks 2/3 need UPTIMEROBOT_API_KEY.
 Resume file: .planning/phases/01-scaffold-and-first-deploy/01-04-PLAN.md

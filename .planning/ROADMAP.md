@@ -57,7 +57,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 01-03-PLAN.md — Public GitHub repo (D-03) + stub keep-alive route + first Vercel deploy + region read-back
+- [x] 01-03-PLAN.md — Public GitHub repo (D-03) + stub keep-alive route + first Vercel deploy + region read-back
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -249,7 +249,7 @@ Phase 9 depends only on Phase 2 and may be pulled earlier if wanted, but is sche
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Scaffold and first deploy | 1/5 | In Progress|  |
+| 1. Scaffold and first deploy | 2/5 | In Progress|  |
 | 2. Foundations and gates | 0/TBD | Not started | - |
 | 3. Sign in and stay signed in | 0/TBD | Not started | - |
 | 4. Week shell and targets | 0/TBD | Not started | - |
