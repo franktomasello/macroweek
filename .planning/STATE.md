@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Phase 01-04: Task 2 (migration 001, admin.ts, extended keep-alive route) complete and committed, executed OUT OF ORDER ahead of Task 1. Tasks 1 and 3 BLOCKED on SUPABASE_ACCESS_TOKEN / SUPABASE_ORG_ID (empty placeholders in .env.local) — not attempted."
+stopped_at: "Phase 01 blocked on three human-only auth flows (vercel login; SUPABASE_ACCESS_TOKEN + SUPABASE_ORG_ID; UPTIMEROBOT_API_KEY). FOUR plans are partially complete at different tasks -- see the Current Position table and Blockers section, not this field alone. 01-02 is the only complete plan."
 last_updated: "2026-12-30T05:30:00.000Z"
 last_activity: 2026-12-30
 progress:
@@ -25,12 +25,51 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 
 ## Current Position
 
-Phase: 01 (scaffold-and-first-deploy) — EXECUTING
-Plan: 4 of 5
-Status: In progress, blocked at Tasks 1 and 3 (SUPABASE_ACCESS_TOKEN / SUPABASE_ORG_ID required). Task 2 completed out of order, ahead of Task 1 — see note below.
+Phase: 01 (scaffold-and-first-deploy) — EXECUTING, blocked on credentials
+Plans complete: 1 of 5 (01-02 only). Tasks complete: ~7.5 of 14.
 Last activity: 2026-12-30
 
 Progress: [██░░░░░░░░] 20%
+
+**Do not resume from a single plan.** Four plans are each partially done and
+blocked at different tasks. Earlier executors wrote `stopped_at` last-writer-wins,
+so that field names only 01-04 and under-reports the rest. This table is the
+authoritative resume point:
+
+| Plan | Done | Blocked at | Needs |
+|------|------|-----------|-------|
+| 01-01 | Task 1 (Node v24.24.0, floor verified) | Task 2 | all three credentials below |
+| 01-02 | **COMPLETE** (3/3, SUMMARY written) | — | — |
+| 01-03 | Tasks 1–2 (keep-alive stub, public repo pushed) | Task 3 | `vercel login` |
+| 01-04 | Task 2 (migration 001, admin.ts, route ext) — ran OUT OF ORDER, ahead of Task 1 | Tasks 1, 3 | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_ORG_ID` |
+| 01-05 | `vercel.json` cron committed (adf4c86) | Tasks 1(deploy), 2, 3 | `vercel login`, `UPTIMEROBOT_API_KEY` |
+
+## Blockers
+
+All remaining Phase 01 work is gated on three human-only auth flows. Each mints a
+credential that proves the developer's identity, so none can be automated. `gh` is
+already authenticated (`franktomasello`) and needs no action.
+
+| Credential | Where | Gates |
+|------------|-------|-------|
+| Vercel CLI session | `npx vercel login` (browser/email) | 01-03 Task 3, 01-05 Task 1 deploy |
+| `SUPABASE_ACCESS_TOKEN` + `SUPABASE_ORG_ID` | supabase.com/dashboard/account/tokens + org settings | 01-04 Tasks 1, 3 |
+| `UPTIMEROBOT_API_KEY` | uptimerobot.com → My Settings → API Settings | 01-05 Task 2 |
+
+`.env.local` already exists (gitignored) with all three keys present as empty
+placeholders plus a populated `CRON_SECRET`. Append values only — never overwrite.
+
+Phase verification and completion were intentionally NOT run: 4 of 5 plans are
+incomplete, so marking the phase done would be false.
+
+**Environment constraints for any future executor (not in any plan):**
+- Node is shell-scoped. Prefix every Bash call running node/npm/npx with
+  `export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm use 24` — a fresh shell
+  defaults to v25.8.2 and fails the 24.15 floor.
+- A gitignored project `.npmrc` redirects npm to a reachable feed. Without it npm
+  resolves registry.npmjs.org, which is unreachable here (ENOTCONN). Never commit
+  it; never `npm install -g` (global installs ignore it and always fail).
+- Vercel CLI is `npx vercel` only — the global install path is blocked.
 
 ## Performance Metrics
 
