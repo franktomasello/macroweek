@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Phase 01-03: Task 1 (stub keep-alive route) and Task 2 (public GitHub repo created/pushed) complete and committed. Task 3 BLOCKED on 'vercel login' (human auth gate) — not attempted."
-last_updated: "2026-12-30T04:50:33.054Z"
+stopped_at: "Phase 01-04: Task 2 (migration 001, admin.ts, extended keep-alive route) complete and committed, executed OUT OF ORDER ahead of Task 1. Tasks 1 and 3 BLOCKED on SUPABASE_ACCESS_TOKEN / SUPABASE_ORG_ID (empty placeholders in .env.local) — not attempted."
+last_updated: "2026-12-30T05:30:00.000Z"
 last_activity: 2026-12-30
 progress:
   total_phases: 10
@@ -26,8 +26,8 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 ## Current Position
 
 Phase: 01 (scaffold-and-first-deploy) — EXECUTING
-Plan: 3 of 5
-Status: In progress, blocked at Task 3 (vercel login required)
+Plan: 4 of 5
+Status: In progress, blocked at Tasks 1 and 3 (SUPABASE_ACCESS_TOKEN / SUPABASE_ORG_ID required). Task 2 completed out of order, ahead of Task 1 — see note below.
 Last activity: 2026-12-30
 
 Progress: [██░░░░░░░░] 20%
@@ -87,6 +87,8 @@ None yet.
 - **Unresolved: Recharts 3 ↔ shadcn chart selector drift.** Expected 30-minute verification pass in Phase 8 with a phone in hand, in both themes.
 - Phase 01-01 Task 2 blocking checkpoint: developer must run 'vercel login' (CLI not yet installed), confirm 'gh auth status' (already passing), and populate .env.local with SUPABASE_ACCESS_TOKEN, SUPABASE_ORG_ID, UPTIMEROBOT_API_KEY (D-01). Local node was switched to v24.24.0 via nvm for this shell but the switch is shell-scoped and must be repeated by the developer in their own terminal before running later CLI commands.
 - Phase 01-03 Task 3 blocked: vercel login required. Developer is not authenticated to Vercel CLI (npx vercel whoami returns Logged out). Task 1 (stub keep-alive route) and Task 2 (public GitHub repo created and pushed) are complete and committed; Task 3 (vercel link/env add/deploy) cannot proceed without an interactive browser-based vercel login, which only the developer can perform. Resume: run 'vercel login' in your own terminal, then re-invoke the executor for 01-03 Task 3.
+- Phase 01-04 Task 2 executed OUT OF ORDER, ahead of Task 1 (commit 3707aa1): wrote `supabase/migrations/0001_keep_alive.sql` (RLS enabled immediately after create table, zero policies, revoke all from anon/authenticated), `src/lib/supabase/admin.ts` (sanctioned secret-key module, `import "server-only"` literal first line, sole importer is the keep-alive route), and extended `src/app/api/keep-alive/route.ts` (bearer check preserved, upsert gated behind it, `ok: !error` folded into the response). This was safe because all three files read `NEXT_PUBLIC_SUPABASE_URL`/`SUPABASE_SECRET_KEY` from `process.env` at runtime only — no live credential or cloud project was needed to write, lint, typecheck, or build them. `npm run build`, `npm run lint`, and `npm run typecheck` all pass. Added `server-only` as a new npm dependency (Task 2 required it; not previously installed).
+- Phase 01-04 Tasks 1 and 3 BLOCKED: both need `SUPABASE_ACCESS_TOKEN` and `SUPABASE_ORG_ID`, which are present in `.env.local` as empty placeholders only (same D-01 checkpoint noted under 01-01 Task 2 above — still unresolved). Task 1 creates/links the live Supabase project (`supabase projects create`, `supabase link`); Task 3 pushes migration 001 to that live project and pushes remaining secrets to Vercel. Neither can run without the developer populating those two values. Resume: developer populates `SUPABASE_ACCESS_TOKEN` and `SUPABASE_ORG_ID` in `.env.local` (Supabase Dashboard -> Account -> Access Tokens; Dashboard -> Organization settings), then re-invoke the executor for 01-04 Tasks 1 and 3 in order (Task 1 before Task 3 — Task 2 is already done).
 
 ## Deferred Items
 
@@ -98,6 +100,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-12-30T04:50:33.046Z
-Stopped at: Phase 01-03: Task 1 (stub keep-alive route) and Task 2 (public GitHub repo created/pushed) complete and committed. Task 3 BLOCKED on 'vercel login' (human auth gate) — not attempted.
-Resume file: .planning/phases/01-scaffold-and-first-deploy/01-03-PLAN.md
+Last session: 2026-12-30T05:30:00.000Z
+Stopped at: Phase 01-04: Task 2 (migration 001, admin.ts, extended keep-alive route) complete and committed (3707aa1), executed out of order ahead of Task 1. Tasks 1 and 3 BLOCKED on SUPABASE_ACCESS_TOKEN / SUPABASE_ORG_ID — not attempted. No 01-04-SUMMARY.md yet; plan 04 remains in progress, not complete.
+Resume file: .planning/phases/01-scaffold-and-first-deploy/01-04-PLAN.md
