@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --pass-with-no-tests",
     "db:types": "supabase gen types typescript --remote=\"$SUPABASE_PROJECT_REF\" --schema public > src/lib/database.types.ts"
   },
   "dependencies": {

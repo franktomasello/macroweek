@@ -151,7 +151,7 @@ comments**. It must not reach user-facing copy. Also banned from UI copy: streak
 | `lint` | `eslint .` | `next lint` was **removed** in Next 16; `next build` no longer lints either |
 | `typecheck` | `tsc --noEmit` | |
 | `test` | `vitest run --passWithNoTests` | `--passWithNoTests` is load-bearing until Phase 2: bare `vitest run` **exits 1** on zero test files, which reads as a failing suite to CI and to GSD's regression gate. Remove the flag once Phase 2's `week.ts` TZ matrix lands |
-| `test:e2e` | `playwright test` | Load-bearing, not optional — the only way to verify async Server Components, auth flows, and PWA install |
+| `test:e2e` | `playwright test --pass-with-no-tests` | Load-bearing, not optional — the only way to verify async Server Components, auth flows, and PWA install. `--pass-with-no-tests` mirrors `test`'s flag and is needed until Phase 2 adds `playwright.config.ts` and the first spec; drop it then |
 | `db:types` | `supabase gen types typescript --remote="$SUPABASE_PROJECT_REF" --schema public > src/lib/database.types.ts` | Regenerates DB types against the linked remote project |
 
 ## Workflow
