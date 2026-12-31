@@ -5,6 +5,10 @@
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
+    // NOT implied by "strict". Enabled before src/lib/domain/week.ts exists:
+    // without it, indexing a 7-element week array types as non-optional, so
+    // days[i] silently loses the undefined case on the project's #1 risk area.
+    "noUncheckedIndexedAccess": true,
     "noEmit": true,
     "esModuleInterop": true,
     "module": "esnext",

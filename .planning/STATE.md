@@ -154,17 +154,42 @@ Items acknowledged and carried forward from previous milestone close:
 
 | Category | Item | Status | Deferred At |
 |----------|------|--------|-------------|
-| Verification | Criterion 3: keep-alive cron executed >=2x in production (ROADMAP Phase 1) | Deferred — check back 2027-01-01 | 2026-12-30 |
+| Verification | Criterion 3: keep-alive cron executed >=2x in production (ROADMAP Phase 1) | **1 of 2 runs confirmed** — check back 2027-01-01 | 2026-12-30 |
 
 ```
 DEFERRED: Criterion 3 (keep-alive cron executed >=2x in production)
 Deployed:     2026-12-30
 Check back:   2027-01-01
 Must be satisfied before: Phase 2's verification gate (/gsd:verify-work for Phase 2)
-Verify via:   Vercel -> project -> Observability -> Schedules -> Cron Jobs ->
-              confirm >=2 successful (2xx) executions, timestamps >=24h apart;
-              UptimeRobot dashboard -> status "up", no downtime since creation.
 ```
+
+**Run log — append one line per confirmed autonomous execution.**
+
+| # | pinged_at (UTC) | Autonomous? | Evidence |
+|---|-----------------|-------------|----------|
+| — | 2026-12-30 17:42:10 | no | manual `curl` during 01-04 wiring — does NOT count toward criterion 3 |
+| 1 | **2026-12-31 07:41:05** | **yes** | Vercel Cron `0 7 * * *`; no human or agent action at that time; row written by the deployed function |
+| 2 | *(expected ~2027-01-01 07:0x)* | — | — |
+
+**Why a run log is necessary — criterion 3 is not retrospectively verifiable
+without it.** Two independent constraints, both confirmed 2026-12-31:
+1. `public.keep_alive` holds a **single row** (`id smallint primary key default 1`
+   + `keep_alive_single_row` CHECK) and the route *upserts* it, so only the
+   **latest** ping is ever visible. `select count(*)` returns 1 forever; the
+   number of executions is not stored anywhere in the database.
+2. Vercel Hobby runtime-log retention is short — `vercel logs` returned **zero**
+   matching entries for the 07:41 invocation when queried ~8h later.
+
+So neither the DB nor Vercel can answer "has it run twice?" after the fact. The
+table above is the only durable record. A `ping_count` column would make this
+self-verifying, but that needs migration `0002`, and the remote migration ledger
+is currently broken (see Blockers/Concerns, WR-06) — adding a migration before
+reconciling would compound that. Revisit once the ledger is repaired.
+
+**Check-back procedure (2027-01-01, after 08:00 UTC):** query
+`select pinged_at from public.keep_alive;` — if the date has advanced to
+2027-01-01 with a ~07:0x time, append it as run 2 and criterion 3's cron half is
+satisfied. The independent-uptime-monitor half still needs 01-05 Task 2.
 
 ## Session Continuity
 
