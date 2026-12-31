@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Phase 01: plans 01-02, 01-03, 01-04 COMPLETE. 01-01 and 01-05 are open on one item only, the uptime monitor (UPTIMEROBOT_API_KEY, or a monitor created in the UptimeRobot dashboard). Criterion 3 also needs cron run 2, due 2027-01-01 07:00-07:59 UTC."
+stopped_at: "Phase 01: all 5 plans COMPLETE. Phase verification waits on criterion 3, which needs a second unattended cron run (from 2027-01-01 08:00 UTC, see Deferred Items)."
 last_updated: "2026-12-30T16:12:09.601Z"
 last_activity: 2026-12-31
 progress:
   total_phases: 10
   completed_phases: 0
   total_plans: 5
-  completed_plans: 3
+  completed_plans: 5
   percent: 0
 ---
 
@@ -26,27 +26,17 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 ## Current Position
 
 Phase: 01 (scaffold-and-first-deploy) — EXECUTING
-Plans complete: 3 of 5 (01-02, 01-03, 01-04)
+Plans complete: 5 of 5
 Last activity: 2026-12-31
 
-Progress: [██████░░░░] 60%
+Progress: [██████████] 100% of plans, phase not yet verified
 
-| Plan | Status | Remaining |
-|------|--------|-----------|
-| 01-01 | Task 1 done. Task 2: `gh`, Vercel and Supabase credentials in place | `UPTIMEROBOT_API_KEY` |
-| 01-02 | COMPLETE | — |
-| 01-03 | COMPLETE. Live at https://macroweek-mu.vercel.app, region `iad1` | — |
-| 01-04 | COMPLETE with deviations, see `01-04-SUMMARY.md` | — |
-| 01-05 | Task 1 (cron registered) and Task 3 (verification sweep) done | Task 2: uptime monitor |
+Live at https://macroweek-mu.vercel.app, region `iad1`. Each plan has a SUMMARY with its deviations.
 
 ## Blockers
 
-- **Uptime monitor (01-05 Task 2).** Needs an UptimeRobot account. Either put its Main API Key
-  in `.env.local` as `UPTIMEROBOT_API_KEY`, or create an HTTP monitor for the public root in the
-  UptimeRobot dashboard, in which case no key is needed.
-- **Cron run 2 (criterion 3).** Due 2027-01-01, see Deferred Items.
-
-Phase verification has not been run and the phase is not marked complete: criterion 3 is open.
+- **Cron run 2 (criterion 3).** Nothing to do but wait, see Deferred Items. Then run phase
+  verification and mark the phase complete. Phase 2 can be discussed and planned meanwhile.
 
 **Environment constraints for any future executor (not in any plan):**
 
@@ -161,10 +151,12 @@ remote migration ledger has to be repaired first (WR-06).
 **Check-back procedure (2027-01-01, after 08:00 UTC).** Read the row BEFORE calling the route:
 any authorized request to `/api/keep-alive` overwrites `pinged_at` and destroys the evidence.
 Query `select pinged_at from public.keep_alive;`. A 2027-01-01 timestamp between 07:00 and 07:59
-is run 2. The monitor half of criterion 3 still needs 01-05 Task 2.
+is run 2.
+A later day works too: any timestamp between 07:00 and 07:59 UTC on a new date is an unattended run.
+The monitor half of criterion 3 is met by `.github/workflows/uptime.yml`: `gh run list --workflow uptime.yml`.
 
 ## Session Continuity
 
 Last session: 2026-12-31
-Stopped at: Phase 01: plans 01-02, 01-03, 01-04 COMPLETE. 01-01 and 01-05 are open on one item only, the uptime monitor (UPTIMEROBOT_API_KEY, or a monitor created in the UptimeRobot dashboard). Criterion 3 also needs cron run 2, due 2027-01-01 07:00-07:59 UTC.
-Resume file: .planning/phases/01-scaffold-and-first-deploy/01-05-PLAN.md
+Stopped at: Phase 01: all 5 plans COMPLETE. Phase verification waits on criterion 3, which needs a second unattended cron run (from 2027-01-01 08:00 UTC, see Deferred Items).
+Resume file: None

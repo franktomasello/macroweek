@@ -49,7 +49,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 Plans:
 **Wave 1**
 
-- [ ] 01-01-PLAN.md — D-01 credential collection checkpoint + local Node switch to 24.x
+- [x] 01-01-PLAN.md — D-01 credential collection checkpoint + local Node switch to 24.x
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -65,7 +65,7 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
-- [ ] 01-05-PLAN.md — Vercel Cron + UptimeRobot monitor + full verification sweep + dated criterion-3 deferral
+- [x] 01-05-PLAN.md — Vercel Cron + uptime monitor + full verification sweep + dated criterion-3 deferral
 
 Notes: Supabase project must be created in the **same region as the Vercel project**. Answer "No" to both the React Compiler and Cache Components prompts in `create-next-app` (D-J). `src/lib/supabase/admin.ts` is established here as the one sanctioned secret-key module — `import "server-only"` as its first line, imported by exactly one route (D9/D-I).
 
@@ -249,7 +249,7 @@ Phase 9 depends only on Phase 2 and may be pulled earlier if wanted, but is sche
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Scaffold and first deploy | 3/5 | In Progress|  |
+| 1. Scaffold and first deploy | 5/5 | Awaiting criterion 3 |  |
 | 2. Foundations and gates | 0/TBD | Not started | - |
 | 3. Sign in and stay signed in | 0/TBD | Not started | - |
 | 4. Week shell and targets | 0/TBD | Not started | - |
