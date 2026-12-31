@@ -31,6 +31,25 @@ status: issues_found
 **Files Reviewed:** 12
 **Status:** issues_found
 
+## Resolution (added 2026-12-31, after the review)
+
+The findings below are the reviewer's original text. This table records what testing showed.
+
+| Finding | Outcome |
+|---------|---------|
+| CR-01 | **Fixed in `a5189a0`; severity overstated.** All 568 `resolved` URLs now point at `registry.npmjs.org`. The old host serves packages anonymously, so its name grants no access. Consequence 2 is wrong: `npm ci` with the original lockfile, no `.npmrc` and default config exited 0. No history rewrite. |
+| WR-01 | Fixed in `16c8cb9`. |
+| WR-02 | Fixed. The first attempt (`3c2a56a`) had holes: it missed `@supabase/supabase-js`, missed relative paths, and let `src/lib/db/**` import `admin.ts`. Now one rule per layer, checked with 10 probes (7 blocked, 3 allowed). |
+| WR-03 | Open, Phase 2. |
+| WR-04 | Fixed: `body` uses Geist. |
+| WR-05 | Fixed in `3c2a56a`. |
+| WR-06 | Open. Must be resolved before the next migration, see STATE.md. |
+| WR-07 | Fixed: `admin.ts` names the missing variable itself. |
+| WR-08 | Fixed: title and description. |
+| WR-09 | Open, Phase 2 CI gate. |
+| IN-01 | **Wrong, do not apply.** `select` is required: with it revoked, the `service_role` upsert fails with `permission denied` (tested on Postgres 17). |
+| Other Info items | Not actioned. |
+
 ## Summary
 
 The security-critical surface of this phase — the bearer guard on `/api/keep-alive`, the
