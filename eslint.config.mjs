@@ -2,6 +2,19 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
+// CLAUDE.md § Architecture: components -> src/lib/db/* -> src/lib/supabase/*,
+// one way, and src/lib/supabase/admin.ts (the RLS-bypassing secret key) has
+// exactly one importer: the keep-alive route.
+//
+// Flat config REPLACES a rule's options per matching file rather than merging
+// them, so each layer below states its complete restriction. Never switch the
+// rule "off" for a layer: that would also let the layer import admin.ts.
+// Matching is by import path, so relative paths count too. Dynamic import() is
+// not covered by no-restricted-imports.
+const restrictImports = (regex, message) => ({
+  "no-restricted-imports": ["error", { patterns: [{ regex, message }] }],
+});
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -14,35 +27,29 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
   ]),
 
-  // CLAUDE.md § Architecture: "Import chain is one-way: components ->
-  // src/lib/db/* -> src/lib/supabase/*. Nothing else may import a Supabase
-  // client; enforced by an ESLint no-restricted-imports rule."
-  // That rule did not exist until now, so the invariant rested on memory alone.
+  // Everything in src/: no Supabase package, no src/lib/supabase module.
   {
     files: ["src/**/*.{ts,tsx}"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: ["**/lib/supabase/*", "@/lib/supabase/*"],
-              message:
-                "Only src/lib/db/* may import a Supabase client (CLAUDE.md § Architecture). The one sanctioned exception is src/app/api/keep-alive/route.ts importing @/lib/supabase/admin, which is allow-listed below.",
-            },
-          ],
-        },
-      ],
-    },
+    rules: restrictImports(
+      "^@supabase/|(^|/)supabase(/|$)",
+      "Go through src/lib/db/*. Only that layer may import a Supabase client (CLAUDE.md § Architecture).",
+    ),
   },
+  // The data layer and the client modules: clients allowed, admin.ts is not.
   {
-    // The single sanctioned exception (CLAUDE.md § Architecture, D9/D-I):
-    // admin.ts holds the secret key for the keep-alive cron and is imported by
-    // exactly one route. Widening this allow-list is a deliberate decision, not
-    // a lint fix -- if a second importer needs adding here, re-read CLAUDE.md
-    // first.
-    files: ["src/app/api/keep-alive/route.ts", "src/lib/db/**/*.{ts,tsx}"],
-    rules: { "no-restricted-imports": "off" },
+    files: ["src/lib/db/**/*.{ts,tsx}", "src/lib/supabase/**/*.{ts,tsx}"],
+    rules: restrictImports(
+      "(^|/)supabase/admin(\\.[jt]s)?$|^\\./admin(\\.[jt]s)?$",
+      "admin.ts bypasses RLS and is imported by the keep-alive route only (CLAUDE.md § Architecture).",
+    ),
+  },
+  // The one sanctioned importer of admin.ts, and it may import nothing else.
+  {
+    files: ["src/app/api/keep-alive/route.ts"],
+    rules: restrictImports(
+      "^@supabase/|(^|/)supabase/(?!admin$)",
+      "This route may import @/lib/supabase/admin and no other Supabase module.",
+    ),
   },
 ]);
 
