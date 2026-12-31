@@ -1,0 +1,45 @@
+# Independent uptime monitor (ROADMAP Phase 1, criterion 3). Runs on GitHub, so
+# it still reports when Vercel does not. Build checks belong in ci.yml (Phase 2).
+#
+# A failed run emails whoever last edited the schedule below. It watches the
+# site, not the database: only the Vercel cron keeps Supabase awake.
+#
+# GitHub disables scheduled workflows in a public repo after 60 days without
+# repository activity. Re-enable with: gh workflow enable uptime.yml
+name: Uptime
+
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: uptime
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://macroweek-mu.vercel.app
+    steps:
+      - name: Site is up and the server is answering
+        run: |
+          status() { curl -sSL -o /dev/null -w '%{http_code}' --max-time 20 "$1" || true; }
+          expect() {
+            for attempt in 1 2 3; do
+              got=$(status "$1")
+              if [ "$got" = "$2" ]; then echo "ok   $1 -> $got"; return 0; fi
+              echo "try $attempt: $1 -> $got, want $2"
+              sleep "${RETRY_DELAY:-20}"
+            done
+            echo "::error::$1 returned $got, want $2"
+            return 1
+          }
+          failed=0
+          expect "$SITE/" 200 || failed=1
+          # 401 without the secret proves server code runs. This never writes a ping.
+          expect "$SITE/api/keep-alive" 401 || failed=1
+          exit "$failed"
