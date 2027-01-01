@@ -25,18 +25,33 @@ test("the public page has no link, button or image", async ({ page }) => {
   ).toHaveCount(0);
 });
 
-for (const width of [390, 360]) {
-  test(`the public page does not scroll sideways at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 844 });
-    await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    const overflow = await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
+for (const [name, path] of [
+  ["public", "/"],
+  ["test", "/dev/components"],
+] as const) {
+  for (const width of [390, 360]) {
+    test(`the ${name} page does not scroll sideways at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+}
+
+for (const directive of ["noindex", "nofollow"]) {
+  test(`the test page tells search engines ${directive}`, async ({ page }) => {
+    await page.goto("/dev/components");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      new RegExp(`\\b${directive}\\b`),
     );
-    expect(overflow).toBeLessThanOrEqual(0);
   });
 }
