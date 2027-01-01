@@ -83,7 +83,34 @@ Notes: Supabase project must be created in the **same region as the Vercel proje
   4. Every interactive control in the installed component set measures at least 44px tall at a 390px viewport, and focusing a text input on a real iPhone does not zoom the page.
   5. CI fails the build on any of: `weekStartsOn` anywhere in `src/`, `.toISOString()` followed by `slice`/`split`, a Supabase client imported outside `src/lib/db/*`, a deprecated `@supabase/auth-helpers-*` import, or `engines.node` disagreeing with `.nvmrc`.
 
-**Plans**: TBD
+**Plans**: 8 plans
+
+Plans:
+**Wave 1**
+
+- [ ] 02-01-PLAN.md — Static gates, Node 24.15 floor, CI workflow with the `gate` job
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 02-02-PLAN.md — Monday-start week module, tested in three time zones
+- [ ] 02-03-PLAN.md — Local Supabase, pgTAP tests, broken-policy proof
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 02-04-PLAN.md — Package review checkpoint, component install, theme, public page, browser tests (APP-02)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 02-05-PLAN.md — Component test page: buttons, text fields and choices at 44/48px
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 02-06-PLAN.md — Overlays, calendar and messages on the test page
+
+**Wave 6** *(blocked on Wave 5 completion)*
+
+- [ ] 02-07-PLAN.md — Vercel release check and proof that it blocks (user checkpoint, D-12)
+- [ ] 02-08-PLAN.md — iPhone checks on the live site (user checkpoint)
 **UI hint**: yes
 
 Notes: `next-themes` with **`attribute="class"`** is load-bearing, not cosmetic — `data-theme` silently keeps light-mode colours in every chart (Phase 8). Theme tokens are oklch in `@theme inline` inside `globals.css`, including `--chart-1..5`, defined for light and under `.dark`. Base UI is confirmed over Radix (`shadcn init --base base`); the 30-minute hands-on validation of `calendar`, `select`, and `drawer` at 390px is a **task in this phase, not an open research question** (D-F resolved). Scope: a short verification pass against `.planning/research/STACK.md` is likely sufficient — not a full `--research-phase`.
@@ -250,7 +277,7 @@ Phase 9 depends only on Phase 2 and may be pulled earlier if wanted, but is sche
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Scaffold and first deploy | 5/5 | Verified, awaiting key replacement |  |
-| 2. Foundations and gates | 0/TBD | Not started | - |
+| 2. Foundations and gates | 0/8 | Planned | - |
 | 3. Sign in and stay signed in | 0/TBD | Not started | - |
 | 4. Week shell and targets | 0/TBD | Not started | - |
 | 5. Log a day | 0/TBD | Not started | - |

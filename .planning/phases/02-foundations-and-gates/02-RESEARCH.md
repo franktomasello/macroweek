@@ -681,11 +681,11 @@ See Q1 (gate job), Q2 (config, CI job, pgTAP), Q4 (theme tests), Q6 (TZ and type
 | A7 | Workflow-never-ran leaves the deployment held | A release could hang or slip; observe during proof |
 | A8 | Fork-PR default token behaviour; Actions log retention | Minor |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Does the hold cover the `.vercel.app` project domain?** Strong indirect evidence. Settled by the Q1 proof; plan a branch to fallback C.
-2. **What does the check `timeout` (default 300 s) do for a GitHub check run?** Undocumented. The full pipeline may exceed 5 minutes. Set it high if added by CLI, and on the first green release confirm promotion happened. If added in the dashboard, read it back with `vercel project checks --json`.
-3. **Can the GitHub check be selected before it has ever run?** Assume not: merge `ci.yml` first, then add the check.
+1. **Does the hold cover the `.vercel.app` project domain?** Strong indirect evidence. **RESOLVED:** the plans settle it with the live proof in 02-07, with fallback C as a described decision.
+2. **What does the check `timeout` (default 300 s) do for a GitHub check run?** Undocumented. The full pipeline may exceed 5 minutes. Set it high if added by CLI, and on the first green release confirm promotion happened. If added in the dashboard, read it back with `vercel project checks --json`. **RESOLVED:** 02-07 sets or reads back the timeout and confirms that the first green release is promoted.
+3. **Can the GitHub check be selected before it has ever run?** Assume not: merge `ci.yml` first, then add the check. **RESOLVED:** `ci.yml` runs on `main` in 02-01, long before 02-07 adds the check.
 
 ## User-only actions
 

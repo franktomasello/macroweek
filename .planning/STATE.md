@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Phase 2 UI-SPEC approved. Phase 1 still awaits criterion 3 (second unattended cron run, from 2027-01-01 08:00 UTC)."
-last_updated: "2027-01-01T03:13:36.605Z"
-last_activity: 2026-12-31
+stopped_at: "Phase 2 planned (8 plans, 6 waves), ready to execute. Phase 1 verified 5/5, open only for the legacy Supabase key replacement."
+last_updated: "2027-01-01T16:47:48.784Z"
+last_activity: 2027-01-01 -- Phase 02 planning complete
 progress:
   total_phases: 10
   completed_phases: 0
-  total_plans: 5
+  total_plans: 13
   completed_plans: 5
   percent: 0
 ---
@@ -21,15 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-29)
 
 **Core value:** At a glance, know how this week is going against the targets you set for it.
-**Current focus:** Phase 01 — scaffold-and-first-deploy
+**Current focus:** Phase 02 — foundations-and-gates
 
 ## Current Position
 
-Phase: 01 (scaffold-and-first-deploy) — EXECUTING
-Plans complete: 5 of 5
-Last activity: 2026-12-31
+Phase: 02 (foundations-and-gates) — READY TO EXECUTE
+Plans complete: 0 of 8
+Phase 01: 5 of 5 plans, verified 5/5, open for one user action (01-HUMAN-UAT.md)
+Last activity: 2027-01-01 -- Phase 02 planning complete
 
-Progress: [██████████] 100% of plans, phase not yet verified
+Progress: [░░░░░░░░░░] 0% of Phase 2 plans
 
 Live at https://macroweek-mu.vercel.app, region `iad1`. Each plan has a SUMMARY with its deviations.
 
@@ -164,5 +165,5 @@ The monitor half of criterion 3 is met by `.github/workflows/uptime.yml`: `gh ru
 ## Session Continuity
 
 Last session: 2027-01-01T03:13:36.592Z
-Stopped at: Phase 2 UI-SPEC approved. Phase 1 still awaits criterion 3 (second unattended cron run, from 2027-01-01 08:00 UTC).
-Resume file: .planning/phases/02-foundations-and-gates/02-UI-SPEC.md
+Stopped at: Phase 2 planned (8 plans, 6 waves), ready to execute.
+Resume file: .planning/phases/02-foundations-and-gates/02-01-PLAN.md
