@@ -14,22 +14,26 @@ function RadioGroup({ className, ...props }: RadioGroupPrimitive.Props) {
   )
 }
 
+// The root is the 44px touch target; the circle inside it is only a drawing.
 function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
   return (
     <RadioPrimitive.Root
       data-slot="radio-group-item"
       className={cn(
-        "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full border border-input outline-none group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary dark:data-checked:bg-primary",
+        "group/radio-group-item peer relative inline-flex size-11 shrink-0 items-center justify-center rounded-full outline-none disabled:cursor-not-allowed disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50",
         className
       )}
       {...props}
     >
-      <RadioPrimitive.Indicator
-        data-slot="radio-group-indicator"
-        className="flex size-4 items-center justify-center"
+      <span
+        data-slot="radio-group-circle"
+        className="pointer-events-none flex size-6 items-center justify-center rounded-full border border-input bg-background transition-all group-focus-visible/radio-group-item:border-ring group-focus-visible/radio-group-item:ring-3 group-focus-visible/radio-group-item:ring-ring/50 group-data-checked/radio-group-item:border-foreground group-data-checked/radio-group-item:bg-foreground group-aria-invalid/radio-group-item:border-destructive! group-aria-invalid/radio-group-item:ring-3 group-aria-invalid/radio-group-item:ring-destructive/20 dark:group-aria-invalid/radio-group-item:ring-destructive/40"
       >
-        <span className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground" />
-      </RadioPrimitive.Indicator>
+        <RadioPrimitive.Indicator
+          data-slot="radio-group-indicator"
+          className="size-2 rounded-full bg-background"
+        />
+      </span>
     </RadioPrimitive.Root>
   )
 }

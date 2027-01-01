@@ -42,13 +42,16 @@ const measure = (page: Page, selector: string) =>
 test("every control is at least 44px by 44px", async ({ page }) => {
   await open(page);
   const controls = await measure(page, CONTROLS);
-  expect(controls.length).toBeGreaterThanOrEqual(18);
+  expect(controls.length).toBeGreaterThanOrEqual(50);
   expect(controls.filter((c) => c.width < 44 || c.height < 44)).toEqual([]);
 });
 
 test("primary buttons are 48px tall", async ({ page }) => {
   await open(page);
-  const primary = await measure(page, "button[data-variant=default]");
+  const primary = await measure(
+    page,
+    "[data-slot=button][data-variant=default]",
+  );
   expect(primary.length).toBeGreaterThanOrEqual(3);
   expect(primary.filter((c) => c.height !== 48)).toEqual([]);
 });
@@ -77,9 +80,13 @@ test("cards have no border or ring", async ({ page }) => {
   }
 });
 
-test("primary hover mixes the text colour into the orange", async ({ page }) => {
+test("primary hover mixes the text colour into the orange", async ({
+  page,
+}) => {
   await open(page);
-  const button = page.locator("button[data-variant=default]:enabled").first();
+  const button = page
+    .locator("[data-slot=button][data-variant=default]:enabled")
+    .first();
   await button.hover();
   await settle(page);
   const expected = await page.evaluate(() => {
@@ -92,9 +99,7 @@ test("primary hover mixes the text colour into the orange", async ({ page }) => 
     return value;
   });
   await expect
-    .poll(() =>
-      button.evaluate((el) => getComputedStyle(el).backgroundColor),
-    )
+    .poll(() => button.evaluate((el) => getComputedStyle(el).backgroundColor))
     .toBe(expected);
 });
 
@@ -142,3 +147,115 @@ test("invalid field description", async ({ page }) => {
     await expect(error).not.toBeEmpty();
   }
 });
+
+const tooSmall = (controls: Awaited<ReturnType<typeof measure>>) =>
+  controls.filter((c) => c.width < 44 || c.height < 44);
+
+const size = (controls: Awaited<ReturnType<typeof measure>>) =>
+  controls.map(({ width, height }) => `${width}x${height}`);
+
+async function openSelect(page: Page) {
+  const trigger = page.getByRole("combobox", { name: "Day type, chosen" });
+  // Mid-screen, so that the list has room on both sides of the trigger.
+  await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await trigger.click();
+  const list = page.locator("[data-slot=select-content]");
+  await expect(list).toBeVisible();
+  await settle(page);
+  return { trigger, list };
+}
+
+test("select sizes", async ({ page }) => {
+  await open(page);
+  const triggers = await measure(page, "[data-slot=select-trigger]");
+  expect(triggers.length).toBeGreaterThanOrEqual(4);
+  expect(tooSmall(triggers)).toEqual([]);
+
+  const { list } = await openSelect(page);
+  const options = await measure(page, "[role=option]");
+  expect(options.length).toBeGreaterThanOrEqual(3);
+  expect(tooSmall(options)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
+});
+
+test("select list position", async ({ page }) => {
+  await open(page);
+  const { trigger, list } = await openSelect(page);
+  const above = (await trigger.boundingBox())!;
+  const below = (await list.boundingBox())!;
+  expect(below.y).toBeGreaterThanOrEqual(above.y + above.height);
+  expect(below.width).toBeGreaterThanOrEqual(192);
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
+});
+
+test("toggle sizes", async ({ page }) => {
+  await open(page);
+  const toggles = await measure(
+    page,
+    "[data-slot=toggle], [data-slot=toggle-group-item]",
+  );
+  expect(toggles.length).toBeGreaterThanOrEqual(9);
+  expect(tooSmall(toggles)).toEqual([]);
+});
+
+test("tabs sizes", async ({ page }) => {
+  await open(page);
+  const tabs = await measure(page, "[role=tab]");
+  expect(tabs.length).toBeGreaterThanOrEqual(3);
+  expect(tooSmall(tabs)).toEqual([]);
+});
+
+test("switch size", async ({ page }) => {
+  await open(page);
+  const controls = await measure(page, "[data-slot=switch]");
+  expect(controls.length).toBeGreaterThanOrEqual(4);
+  expect(tooSmall(controls)).toEqual([]);
+  const tracks = await measure(page, "[data-slot=switch-track]");
+  expect(size(tracks)).toEqual(controls.map(() => "52x32"));
+});
+
+test("radio size", async ({ page }) => {
+  await open(page);
+  const controls = await measure(page, "[data-slot=radio-group-item]");
+  expect(controls.length).toBeGreaterThanOrEqual(6);
+  expect(tooSmall(controls)).toEqual([]);
+  const circles = await measure(page, "[data-slot=radio-group-circle]");
+  expect(size(circles)).toEqual(controls.map(() => "24x24"));
+});
+
+// What each control paints when it is selected.
+const SELECTED = {
+  toggle: "[data-slot=toggle][aria-pressed=true]",
+  "toggle group item": "[data-slot=toggle-group-item][aria-pressed=true]",
+  tab: "[role=tab][aria-selected=true]",
+  "switch track": "[role=switch][aria-checked=true] [data-slot=switch-track]",
+  "radio circle":
+    "[role=radio][aria-checked=true] [data-slot=radio-group-circle]",
+};
+
+for (const scheme of ["light", "dark"] as const) {
+  // Soft assertions, so that one run names every control that is wrong.
+  test(`selected colours ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await open(page);
+    const foreground = await page.evaluate(() => {
+      const probe = document.createElement("div");
+      probe.style.backgroundColor = "var(--foreground)";
+      document.body.append(probe);
+      const value = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return value;
+    });
+    for (const [name, selector] of Object.entries(SELECTED)) {
+      const colours = await page
+        .locator(selector)
+        .evaluateAll((elements) =>
+          elements.map((el) => getComputedStyle(el).backgroundColor),
+        );
+      expect.soft(colours.length, `${name} is on the page`).toBeGreaterThan(0);
+      expect.soft(colours, name).toEqual(colours.map(() => foreground));
+    }
+  });
+}

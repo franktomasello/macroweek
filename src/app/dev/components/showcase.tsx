@@ -5,7 +5,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Card, CardContent } from "@/components/ui/card";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FieldTitle,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   InputGroup,
@@ -14,9 +21,21 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "@/components/ui/input-group";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { Toggle } from "@/components/ui/toggle";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 const MACROS = [
   { label: "Protein", grams: 180 },
@@ -79,6 +98,79 @@ function Example({
       <p className="text-sm text-muted-foreground">{state}</p>
       {children}
     </div>
+  );
+}
+
+const DAY_TYPES = [
+  { value: "training", label: "Training" },
+  { value: "rest", label: "Rest" },
+  { value: "cardio", label: "Cardio only" },
+];
+
+function SampleSelect({
+  id,
+  label,
+  value,
+  disabled,
+  error,
+}: {
+  id: string;
+  label: string;
+  value?: string;
+  disabled?: boolean;
+  error?: string;
+}) {
+  return (
+    <Field data-invalid={error ? "true" : undefined}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Select items={DAY_TYPES} defaultValue={value} disabled={disabled}>
+        <SelectTrigger
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+        >
+          <SelectValue placeholder="Choose" />
+        </SelectTrigger>
+        <SelectContent>
+          {DAY_TYPES.map((type) => (
+            <SelectItem key={type.value} value={type.value}>
+              {type.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
+    </Field>
+  );
+}
+
+function SampleSwitch({
+  id,
+  label,
+  on,
+  disabled,
+  error,
+}: {
+  id: string;
+  label: string;
+  on?: boolean;
+  disabled?: boolean;
+  error?: string;
+}) {
+  return (
+    <Field data-invalid={error ? "true" : undefined}>
+      <div className="flex items-center gap-2">
+        <Switch
+          id={id}
+          defaultChecked={on}
+          disabled={disabled}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+        />
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      </div>
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
+    </Field>
   );
 }
 
@@ -277,6 +369,152 @@ export function Showcase() {
               </InputGroupAddon>
             </InputGroup>
           </Field>
+        </Example>
+      </Section>
+
+      <Section title="Choices">
+        <Example state="Select, nothing chosen">
+          <SampleSelect id="select-off" label="Day type, not chosen" />
+        </Example>
+        <Example state="Select, chosen">
+          <SampleSelect id="select-on" label="Day type, chosen" value="rest" />
+        </Example>
+        <Example state="Select, disabled">
+          <SampleSelect
+            id="select-disabled"
+            label="Day type, disabled"
+            value="training"
+            disabled
+          />
+        </Example>
+        <Example state="Select, invalid">
+          <SampleSelect
+            id="select-invalid"
+            label="Day type, invalid"
+            error="Choose a day type."
+          />
+        </Example>
+        <Separator />
+        <Example state="Toggle: off, on, disabled">
+          <div className="flex flex-wrap gap-2">
+            <Toggle variant="outline">Notes</Toggle>
+            <Toggle variant="outline" defaultPressed>
+              Sleep
+            </Toggle>
+            <Toggle variant="outline" disabled>
+              Cardio
+            </Toggle>
+          </div>
+        </Example>
+        <Example state="Toggle group, one on">
+          <ToggleGroup defaultValue={["medium"]} aria-label="Effort">
+            <ToggleGroupItem value="easy">Easy</ToggleGroupItem>
+            <ToggleGroupItem value="medium">Medium</ToggleGroupItem>
+            <ToggleGroupItem value="hard">Hard</ToggleGroupItem>
+          </ToggleGroup>
+        </Example>
+        <Example state="Toggle group, disabled">
+          <ToggleGroup
+            defaultValue={["easy"]}
+            aria-label="Effort, disabled"
+            disabled
+          >
+            <ToggleGroupItem value="easy">Easy</ToggleGroupItem>
+            <ToggleGroupItem value="medium">Medium</ToggleGroupItem>
+            <ToggleGroupItem value="hard">Hard</ToggleGroupItem>
+          </ToggleGroup>
+        </Example>
+        <Separator />
+        <Example state="Tabs: on, off, disabled">
+          <Tabs defaultValue="week">
+            <TabsList>
+              <TabsTrigger value="week">Week</TabsTrigger>
+              <TabsTrigger value="trends">Trends</TabsTrigger>
+              <TabsTrigger value="history" disabled>
+                History
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="week">This week</TabsContent>
+            <TabsContent value="trends">The last eight weeks</TabsContent>
+          </Tabs>
+        </Example>
+        <Separator />
+        <Example state="Switch, off">
+          <SampleSwitch id="switch-off" label="Training day" />
+        </Example>
+        <Example state="Switch, on">
+          <SampleSwitch id="switch-on" label="Rest day" on />
+        </Example>
+        <Example state="Switch, disabled">
+          <SampleSwitch id="switch-disabled" label="Cardio day" on disabled />
+        </Example>
+        <Example state="Switch, invalid">
+          <SampleSwitch
+            id="switch-invalid"
+            label="Confirm the week"
+            error="Turn this on before you save."
+          />
+        </Example>
+        <Separator />
+        <Example state="Radio: on, off">
+          <RadioGroup defaultValue="training" aria-label="Targets">
+            <Field orientation="horizontal">
+              <RadioGroupItem id="radio-on" value="training" />
+              <FieldLabel htmlFor="radio-on">Training targets</FieldLabel>
+            </Field>
+            <Field orientation="horizontal">
+              <RadioGroupItem id="radio-off" value="rest" />
+              <FieldLabel htmlFor="radio-off">Rest targets</FieldLabel>
+            </Field>
+          </RadioGroup>
+        </Example>
+        <Example state="Radio, disabled">
+          <RadioGroup aria-label="Targets, disabled" disabled>
+            <Field orientation="horizontal" data-disabled="true">
+              <RadioGroupItem id="radio-disabled" value="training" />
+              <FieldLabel htmlFor="radio-disabled">Last week</FieldLabel>
+            </Field>
+          </RadioGroup>
+        </Example>
+        <Example state="Radio, invalid">
+          <Field data-invalid="true">
+            <RadioGroup aria-label="Sleep quality">
+              <Field orientation="horizontal" data-invalid="true">
+                <RadioGroupItem
+                  id="radio-invalid"
+                  value="3"
+                  aria-invalid="true"
+                  aria-describedby="radio-invalid-error"
+                />
+                <FieldLabel htmlFor="radio-invalid">Average</FieldLabel>
+              </Field>
+            </RadioGroup>
+            <FieldError id="radio-invalid-error">
+              Choose a sleep quality.
+            </FieldError>
+          </Field>
+        </Example>
+        <Example state="Choice card: checked, unchecked">
+          <RadioGroup defaultValue="copy" aria-label="Start this week">
+            <FieldLabel htmlFor="card-copy">
+              <Field orientation="horizontal">
+                <FieldContent>
+                  <FieldTitle>Copy last week</FieldTitle>
+                  <FieldDescription>Same targets as before.</FieldDescription>
+                </FieldContent>
+                <RadioGroupItem id="card-copy" value="copy" />
+              </Field>
+            </FieldLabel>
+            <FieldLabel htmlFor="card-blank">
+              <Field orientation="horizontal">
+                <FieldContent>
+                  <FieldTitle>Start blank</FieldTitle>
+                  <FieldDescription>Type new targets.</FieldDescription>
+                </FieldContent>
+                <RadioGroupItem id="card-blank" value="blank" />
+              </Field>
+            </FieldLabel>
+          </RadioGroup>
         </Example>
       </Section>
     </main>

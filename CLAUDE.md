@@ -129,8 +129,9 @@ comments**. It must not reach user-facing copy. Also banned from UI copy: streak
 ### UI
 
 - **Mobile-first at 390px.** Used one-handed, in a gym, in poor light.
-- Touch targets **44px minimum**. shadcn defaults to 36px (`h-9`) — a `touch` size variant
-  and `Input h-11` must exist *before* the first form is built.
+- Touch targets are **44px minimum**; the primary button and text fields are **48px**. These are the
+  defaults in `src/components/ui`, so no size prop is needed. The library's smaller sizes are deleted,
+  so generated code that uses one fails `npm run typecheck`.
 - **Do not "fix" `Input`'s `text-base md:text-sm`** — the 16px mobile size deliberately
   prevents iOS zoom-on-focus, which does not zoom back out.
 - **Never `<input type="number">`** — inconsistent mobile keypads, scroll-wheel value
