@@ -66,6 +66,7 @@ describe("isoDate", () => {
     "2027-01-04T00:00:00Z",
     " 2027-01-04",
     "2027-01-04\n",
+    "0000-01-01", // Postgres has no year 0000
   ])("rejects %j", (value) => {
     expect(isIsoDate(value)).toBe(false);
     expect(() => isoDate(value)).toThrow(RangeError);
@@ -103,6 +104,17 @@ describe("arithmetic", () => {
     expect(() => addDays(isoDate("2027-01-04"), Number.NaN)).toThrow(
       RangeError,
     );
+  });
+
+  it.each([-0.5, 1.5, Number.POSITIVE_INFINITY])(
+    "addDays refuses %s days",
+    (n) => {
+      expect(() => addDays(isoDate("2027-01-04"), n)).toThrow(RangeError);
+    },
+  );
+
+  it("does not step back into year 0000", () => {
+    expect(() => addDays(isoDate("0001-01-01"), -1)).toThrow(RangeError);
   });
 
   it("weekRange is half-open", () => {

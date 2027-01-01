@@ -10,7 +10,8 @@ declare const isoDateBrand: unique symbol;
 /** A calendar date with no time zone, always YYYY-MM-DD. */
 export type IsoDate = string & { readonly [isoDateBrand]: true };
 
-const SHAPE = /^\d{4}-\d{2}-\d{2}$/;
+// Year 0000 is left out: Postgres rejects it.
+const SHAPE = /^(?!0000)\d{4}-\d{2}-\d{2}$/;
 
 const atUtcMidnight = (date: string): Date => new Date(`${date}T00:00:00Z`);
 
@@ -49,6 +50,9 @@ export function todayIn(timeZone: string, now: Date = new Date()): IsoDate {
 }
 
 export function addDays(date: IsoDate, n: number): IsoDate {
+  if (!Number.isInteger(n)) {
+    throw new RangeError(`Not a whole number of days: ${n}`);
+  }
   const d = atUtcMidnight(date);
   d.setUTCDate(d.getUTCDate() + n);
   return isoDate(format(d));
