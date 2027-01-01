@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { PlusIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
+import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
@@ -51,6 +53,11 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "@/components/ui/input-group";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,
@@ -214,6 +221,20 @@ function SampleSwitch({
   );
 }
 
+// Numbers, not date strings, which would parse as UTC. A fixed month keeps the
+// page the same on every day.
+function SampleCalendar() {
+  const [day, setDay] = useState<Date | undefined>(new Date(2027, 0, 6));
+  return (
+    <Calendar
+      mode="single"
+      selected={day}
+      onSelect={setDay}
+      defaultMonth={new Date(2027, 0)}
+    />
+  );
+}
+
 function OverlayExamples() {
   return (
     <>
@@ -234,6 +255,16 @@ function OverlayExamples() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+      </Example>
+      <Example state="Popover with a calendar">
+        <Popover>
+          <PopoverTrigger render={<Button variant="outline" />}>
+            Open calendar
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0">
+            <SampleCalendar />
+          </PopoverContent>
+        </Popover>
       </Example>
       <Example state="Dialog">
         <Dialog>

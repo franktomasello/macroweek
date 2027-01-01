@@ -318,3 +318,65 @@ for (const { name, slot, controls } of OVERLAYS) {
     }
   });
 }
+
+const openCalendar = (page: Page) =>
+  openOverlay(page, "calendar", "popover-content");
+
+test("calendar sizes", async ({ page }) => {
+  await open(page);
+  const popup = await openCalendar(page);
+  const buttons = await measure(page, "[data-slot=calendar] button");
+  // Five weeks of days and the two month arrows.
+  expect(buttons.length).toBeGreaterThanOrEqual(37);
+  expect(buttons.filter((b) => b.width !== 44 || b.height !== 44)).toEqual([]);
+  const calendar = await measure(page, "[data-slot=calendar]");
+  expect(calendar.map((c) => c.width)).toEqual([324]);
+  await closeOverlay(page, popup);
+});
+
+test("calendar starts Monday", async ({ page }) => {
+  await open(page);
+  await openCalendar(page);
+  await expect(page.locator("[data-slot=calendar] th").first()).toHaveAttribute(
+    "aria-label",
+    "Monday",
+  );
+});
+
+for (const scheme of ["light", "dark"] as const) {
+  // Hovered too: a touch screen leaves the tapped day in its hover state.
+  test(`calendar selected day ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await open(page);
+    await openCalendar(page);
+    const expected = await page.evaluate(() => {
+      const probe = document.createElement("div");
+      probe.style.backgroundColor = "var(--foreground)";
+      probe.style.color = "var(--background)";
+      document.body.append(probe);
+      const { backgroundColor, color } = getComputedStyle(probe);
+      probe.remove();
+      return { backgroundColor, color };
+    });
+    const day = page.locator("[data-slot=calendar] [data-selected-single=true]");
+    const painted = () =>
+      day.evaluate((el) => {
+        const { backgroundColor, color } = getComputedStyle(el);
+        return { backgroundColor, color };
+      });
+    await expect.poll(painted).toEqual(expected);
+    await day.hover();
+    await settle(page);
+    await expect.poll(painted).toEqual(expected);
+  });
+}
+
+test("calendar fits the screen", async ({ page }) => {
+  for (const width of [390, 360]) {
+    await page.setViewportSize({ width, height: 844 });
+    await open(page);
+    const popup = await openCalendar(page);
+    await expectOnScreen(popup, width);
+    await closeOverlay(page, popup);
+  }
+});
