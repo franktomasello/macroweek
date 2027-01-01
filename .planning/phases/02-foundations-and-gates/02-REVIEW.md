@@ -292,3 +292,58 @@ layer's own `admin.ts`, and `import("../admin")` from `src/lib/supabase/a/b.ts` 
 _Reviewed: 2027-01-01_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
+
+---
+
+## Resolution
+
+All 18 findings are fixed. The code is on `main` at `272a9ce`, and the live address served that
+commit when checked.
+
+| Finding | Outcome | Commit |
+|---|---|---|
+| CR-01 | Fixed. One glob for eight extensions in every ESLint layer; `CODE_FILE` already covered them. | `301f055` |
+| WR-01 | Fixed. | `301f055` |
+| WR-02 | Fixed, in lint and in the `import()` gate. `calendar.tsx` may import `react-day-picker`, never Supabase. | `301f055` |
+| WR-03 | Fixed, slightly stricter than suggested: the gate job's steps must be exactly the one test step, so a step-level `if:` cannot skip it. | `301f055` |
+| WR-04 | Fixed. | `280a9a1` |
+| WR-05 | Fixed, with a changed approach. A `delete ... returning` by another user is filtered by the select policy, so the suggested assertion would pass with `for delete using (true)`. The existing `update ... returning` had the same blind spot. Both now write without `returning`, then look as the owner. | `280a9a1` |
+| WR-06 | Fixed, with a changed approach. `auth.email.enable_signup` is deprecated (the CLI warned in CI), so only `auth.enable_signup` and `auth.email.enabled` are set to `false`. | `280a9a1`, `272a9ce` |
+| WR-07 to WR-12 | Fixed. | `64ffecc` |
+| IN-01 | Fixed. The data layer may not have its own file called `admin`. | `301f055` |
+| IN-02 | Fixed. | `197d240` |
+| IN-03 | Fixed, including the `lint` row in CLAUDE.md. | `301f055` |
+| IN-04, IN-05 | Fixed. | `64ffecc` |
+
+### Proof that the checks can fail
+
+- **Gates and lint:** 42 new cases failed before the fix. `--max-warnings 0` was shown to exit 1 on a
+  warning that exits 0 without it.
+- **Week module:** four of the five new cases failed before the fix (the infinite-days case already threw).
+- **Components:** the new browser tests failed by name against the old components. Deliberate breaks
+  showed that the toast test catches a missing cancel style and a replaced `toastOptions` separately,
+  and that a disabled field must still dim its group.
+- **SQL:** on a throwaway branch, since deleted.
+  [Run 1](https://github.com/franktomasello/macroweek/actions/runs/53181566456): "anon holds no
+  privilege on keep_alive", "every public table has row-level security", "other user deletes
+  nothing". "anon cannot insert" stayed green with the grant in place, as WR-04 said.
+  [Run 2](https://github.com/franktomasello/macroweek/actions/runs/53181963530): also "authenticated
+  holds no privilege on keep_alive", "other user updates nothing", "anon cannot read the probe".
+
+### Visible changes to components
+
+- A dialog or sheet taller than the screen scrolls. Its close button scrolls away with the content.
+- A toast cancel button is 44px, with no border or fill.
+- Calendar month and year dropdowns, one-character buttons and inputs in a group with a line above or
+  below are at least 44px.
+- A submenu is at least 192px wide. On a 390px screen it opens over its parent menu.
+- A disabled button no longer dims its input group.
+
+### Not verified
+
+- Nothing was tried on a real iPhone, including scrolling a tall dialog with the keyboard open.
+- `supabase config push` was not run, so the live project's auth settings are as they were.
+
+### Seen while fixing, not changed
+
+- A disabled `InputGroupInput` is faded twice: by the group and by the input itself.
