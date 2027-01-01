@@ -347,3 +347,7 @@ commit when checked.
 ### Seen while fixing, not changed
 
 - A disabled `InputGroupInput` is faded twice: by the group and by the input itself.
+
+**Added afterwards (2027-01-01):** the note about a disabled `InputGroupInput` fading twice was
+measured and true: 25% instead of 50%, in both browsers. The input and textarea in a group no longer
+fade themselves. The test "a disabled field in a group fades once" failed before the fix.
