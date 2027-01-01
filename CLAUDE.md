@@ -152,7 +152,7 @@ comments**. It must not reach user-facing copy. Also banned from UI copy: streak
 | `typecheck` | `tsc --noEmit` | |
 | `test` | `TZ=America/Los_Angeles vitest run && TZ=UTC vitest run && TZ=Pacific/Kiritimati vitest run` | Runs `src/**/*.test.{ts,tsx}` and `scripts/**/*.test.ts` once per time zone. Separate processes, because reassigning `TZ` is silently ignored in Vitest's threads pool. Zero test files is a failure |
 | `gates` | `node scripts/check-gates.mjs` | Static gates CI runs: banned date and import patterns, Node floor, lockfile hosts, CI `gate.needs` |
-| `test:e2e` | `playwright test --pass-with-no-tests` | Load-bearing, not optional — the only way to verify async Server Components, auth flows, and PWA install. `--pass-with-no-tests` mirrors `test`'s flag and is needed until Phase 2 adds `playwright.config.ts` and the first spec; drop it then |
+| `test:e2e` | `playwright test` | Load-bearing, not optional — the only way to verify async Server Components, auth flows, and PWA install. Runs `e2e/` against a production build at 390px in Chromium and WebKit |
 | `db:types` | `supabase gen types typescript --remote="$SUPABASE_PROJECT_REF" --schema public > src/lib/database.types.ts` | Regenerates DB types against the linked remote project |
 
 ## Workflow

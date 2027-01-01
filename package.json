@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "TZ=America/Los_Angeles vitest run && TZ=UTC vitest run && TZ=Pacific/Kiritimati vitest run",
     "gates": "node scripts/check-gates.mjs",
-    "test:e2e": "playwright test --pass-with-no-tests",
+    "test:e2e": "playwright test",
     "db:types": "supabase gen types typescript --remote=\"$SUPABASE_PROJECT_REF\" --schema public > src/lib/database.types.ts"
   },
   "dependencies": {
