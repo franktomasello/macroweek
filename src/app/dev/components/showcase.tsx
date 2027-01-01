@@ -5,8 +5,18 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Card, CardContent } from "@/components/ui/card";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupText,
+} from "@/components/ui/input-group";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
 
 const MACROS = [
   { label: "Protein", grams: 180 },
@@ -167,6 +177,106 @@ export function Showcase() {
             <Button variant="outline">Week</Button>
             <Button variant="outline">Month</Button>
           </ButtonGroup>
+        </Example>
+      </Section>
+
+      <Section title="Text fields">
+        <Example state="Input, empty">
+          <Field>
+            <FieldLabel htmlFor="input-empty">Workout label</FieldLabel>
+            <Input id="input-empty" placeholder="Push day" />
+          </Field>
+        </Example>
+        <Example state="Input, filled, numeric keypad">
+          <Field>
+            <FieldLabel htmlFor="input-filled">Protein, grams</FieldLabel>
+            <Input id="input-filled" inputMode="numeric" defaultValue="180" />
+          </Field>
+        </Example>
+        <Example state="Input, disabled">
+          <Field data-disabled="true">
+            <FieldLabel htmlFor="input-disabled">Carbs, grams</FieldLabel>
+            <Input id="input-disabled" defaultValue="320" disabled />
+          </Field>
+        </Example>
+        <Example state="Input, invalid">
+          <Field data-invalid="true">
+            <FieldLabel htmlFor="input-invalid">Fat, grams</FieldLabel>
+            <Input
+              id="input-invalid"
+              inputMode="numeric"
+              defaultValue="18o"
+              aria-invalid="true"
+              aria-describedby="input-invalid-error"
+            />
+            <FieldError id="input-invalid-error">
+              Enter grams as a whole number, like 180.
+            </FieldError>
+          </Field>
+        </Example>
+        <Example state="Textarea, empty">
+          <Field>
+            <FieldLabel htmlFor="textarea-empty">Week notes</FieldLabel>
+            <Textarea id="textarea-empty" placeholder="How did the week go?" />
+          </Field>
+        </Example>
+        <Example state="Textarea, filled">
+          <Field>
+            <FieldLabel htmlFor="textarea-filled">Hydration notes</FieldLabel>
+            <Textarea
+              id="textarea-filled"
+              defaultValue="Drank less on the two travel days. Carried a bottle to the gym from Wednesday, which helped."
+            />
+          </Field>
+        </Example>
+        <Example state="Textarea, disabled">
+          <Field data-disabled="true">
+            <FieldLabel htmlFor="textarea-disabled">Workout note</FieldLabel>
+            <Textarea
+              id="textarea-disabled"
+              defaultValue="Bench felt heavy."
+              disabled
+            />
+          </Field>
+        </Example>
+        <Example state="Textarea, invalid">
+          <Field data-invalid="true">
+            <FieldLabel htmlFor="textarea-invalid">Cardio note</FieldLabel>
+            <Textarea
+              id="textarea-invalid"
+              aria-invalid="true"
+              aria-describedby="textarea-invalid-error"
+            />
+            <FieldError id="textarea-invalid-error">
+              Write a note before you save.
+            </FieldError>
+          </Field>
+        </Example>
+        <Example state="Input group with a unit, decimal keypad">
+          <Field>
+            <FieldLabel htmlFor="group-unit">Sleep</FieldLabel>
+            <InputGroup>
+              <InputGroupInput
+                id="group-unit"
+                inputMode="decimal"
+                defaultValue="7.5"
+              />
+              <InputGroupAddon align="inline-end">
+                <InputGroupText>hours</InputGroupText>
+              </InputGroupAddon>
+            </InputGroup>
+          </Field>
+        </Example>
+        <Example state="Input group with a button">
+          <Field>
+            <FieldLabel htmlFor="group-button">Cardio label</FieldLabel>
+            <InputGroup>
+              <InputGroupInput id="group-button" defaultValue="Rowing" />
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton>Clear</InputGroupButton>
+              </InputGroupAddon>
+            </InputGroup>
+          </Field>
         </Example>
       </Section>
     </main>

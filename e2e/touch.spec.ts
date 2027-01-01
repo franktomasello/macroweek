@@ -97,3 +97,48 @@ test("primary hover mixes the text colour into the orange", async ({ page }) => 
     )
     .toBe(expected);
 });
+
+// Below 16px iOS zooms in on focus and does not zoom back out.
+test("text field font size", async ({ page }) => {
+  await open(page);
+  const sizes = await page.locator("input, textarea").evaluateAll((elements) =>
+    elements
+      .filter(
+        (el) => !el.closest('[aria-hidden="true"]') && el.checkVisibility(),
+      )
+      .map((el) => ({
+        label: el.id,
+        px: parseFloat(getComputedStyle(el).fontSize),
+      })),
+  );
+  expect(sizes.length).toBeGreaterThanOrEqual(10);
+  expect(sizes.filter((s) => !(s.px >= 16))).toEqual([]);
+});
+
+test("text field height", async ({ page }) => {
+  await open(page);
+  const fields = await measure(
+    page,
+    "[data-slot=input], [data-slot=input-group]",
+  );
+  expect(fields.length).toBeGreaterThanOrEqual(6);
+  expect(fields.filter((f) => f.height !== 48)).toEqual([]);
+});
+
+test("invalid field description", async ({ page }) => {
+  await open(page);
+  const invalid = page.locator('[aria-invalid="true"]:visible');
+  expect(await invalid.count()).toBeGreaterThanOrEqual(2);
+  for (const field of await invalid.all()) {
+    const ids = ((await field.getAttribute("aria-describedby")) ?? "")
+      .split(/\s+/)
+      .filter(Boolean);
+    expect(ids, "aria-describedby").not.toEqual([]);
+    // Base UI may add ids of its own; one of them has to be the error.
+    const error = page.locator(
+      ids.map((id) => `[id="${id}"][data-slot=field-error]`).join(", "),
+    );
+    await expect(error).toBeVisible();
+    await expect(error).not.toBeEmpty();
+  }
+});
