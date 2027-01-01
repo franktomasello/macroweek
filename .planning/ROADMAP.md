@@ -97,7 +97,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 02-04-PLAN.md — Package review checkpoint, component install, theme, public page, browser tests (APP-02)
+- [x] 02-04-PLAN.md — Package review checkpoint, component install, theme, public page, browser tests (APP-02)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -277,7 +277,7 @@ Phase 9 depends only on Phase 2 and may be pulled earlier if wanted, but is sche
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Scaffold and first deploy | 5/5 | Verified, awaiting key replacement |  |
-| 2. Foundations and gates | 3/8 | In Progress | - |
+| 2. Foundations and gates | 4/8 | In Progress | - |
 | 3. Sign in and stay signed in | 0/TBD | Not started | - |
 | 4. Week shell and targets | 0/TBD | Not started | - |
 | 5. Log a day | 0/TBD | Not started | - |
