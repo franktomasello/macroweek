@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { PlusIcon } from "lucide-react";
+import { CircleAlertIcon, InfoIcon, PlusIcon } from "lucide-react";
+import { toast } from "sonner";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -36,6 +38,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import {
   Field,
   FieldContent,
@@ -77,6 +85,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Toaster } from "@/components/ui/sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -168,7 +178,10 @@ function SampleSelect({
   error?: string;
 }) {
   return (
-    <Field data-invalid={error ? "true" : undefined}>
+    <Field
+      data-invalid={error ? "true" : undefined}
+      data-disabled={disabled ? "true" : undefined}
+    >
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Select items={DAY_TYPES} defaultValue={value} disabled={disabled}>
         <SelectTrigger
@@ -205,7 +218,10 @@ function SampleSwitch({
   error?: string;
 }) {
   return (
-    <Field data-invalid={error ? "true" : undefined}>
+    <Field
+      data-invalid={error ? "true" : undefined}
+      data-disabled={disabled ? "true" : undefined}
+    >
       <div className="flex items-center gap-2">
         <Switch
           id={id}
@@ -348,6 +364,92 @@ function OverlayExamples() {
             </DrawerFooter>
           </DrawerContent>
         </Drawer>
+      </Example>
+    </>
+  );
+}
+
+function MessageExamples() {
+  return (
+    <>
+      <Example state="Alert">
+        <Alert>
+          <InfoIcon />
+          <AlertTitle>Targets copied from last week</AlertTitle>
+          <AlertDescription>
+            Change them before you log your first day.
+          </AlertDescription>
+        </Alert>
+      </Example>
+      <Example state="Alert, error">
+        <Alert variant="destructive">
+          <CircleAlertIcon />
+          <AlertTitle>Your targets were not saved.</AlertTitle>
+          <AlertDescription>
+            They are still on this screen. Check your connection, then try again.
+          </AlertDescription>
+          <Button variant="outline" className="col-start-2 mt-2 w-fit">
+            Try again
+          </Button>
+        </Alert>
+      </Example>
+      <Example state="Field error">
+        <FieldError>Enter grams as a whole number, like 180.</FieldError>
+      </Example>
+      <Example state="Empty state">
+        <Empty>
+          <EmptyHeader>
+            <EmptyTitle>No logs yet for Dec 28 – Jan 3</EmptyTitle>
+            <EmptyDescription>
+              Log a workout, cardio or sleep to start this week.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      </Example>
+      <Example state="Skeleton">
+        <Skeleton className="h-6 w-1/2" />
+        <Skeleton className="h-12 w-full" />
+      </Example>
+      <Example state="Spinner">
+        <p className="flex items-center gap-2">
+          <Spinner aria-hidden="true" />
+          Loading your week…
+        </p>
+      </Example>
+      <Example state="Toasts">
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            onClick={() =>
+              toast("Targets saved", {
+                description: "Training and rest days for Dec 28 – Jan 3.",
+              })
+            }
+          >
+            Show message
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() =>
+              toast.error("Your targets were not saved.", {
+                description: "Check your connection, then try again.",
+              })
+            }
+          >
+            Show error
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() =>
+              toast("Cardio session deleted", {
+                duration: 10_000,
+                action: { label: "Undo", onClick: () => {} },
+              })
+            }
+          >
+            Show undo
+          </Button>
+        </div>
       </Example>
     </>
   );
@@ -700,6 +802,11 @@ export function Showcase() {
       <Section title="Overlays">
         <OverlayExamples />
       </Section>
+
+      <Section title="Messages">
+        <MessageExamples />
+      </Section>
+      <Toaster />
     </main>
   );
 }

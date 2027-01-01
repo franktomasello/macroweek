@@ -380,3 +380,50 @@ test("calendar fits the screen", async ({ page }) => {
     await closeOverlay(page, popup);
   }
 });
+
+async function raiseToast(page: Page, button: string, title: string) {
+  const trigger = page.getByRole("button", { name: button });
+  await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await trigger.click();
+  const toast = page.locator("[data-sonner-toast]", { hasText: title });
+  await expect(toast).toHaveAttribute("data-mounted", "true");
+  await settle(page);
+  return toast;
+}
+
+test("toast button size", async ({ page }) => {
+  await open(page);
+  // The undo toast last, so that it is the one in front.
+  for (const [button, title] of [
+    ["Show message", "Targets saved"],
+    ["Show error", "Your targets were not saved."],
+    ["Show undo", "Cardio session deleted"],
+  ] as const) {
+    const toast = await raiseToast(page, button, title);
+    await expectOnScreen(toast, 390);
+  }
+  const buttons = await measure(page, "[data-sonner-toast] button");
+  expect(buttons.length).toBeGreaterThanOrEqual(1);
+  expect(tooSmall(buttons)).toEqual([]);
+});
+
+test("toast description colour dark", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await open(page);
+  const toast = await raiseToast(page, "Show message", "Targets saved");
+  const muted = await page.evaluate(() => {
+    const probe = document.createElement("div");
+    probe.style.color = "var(--muted-foreground)";
+    document.body.append(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  });
+  await expect
+    .poll(() =>
+      toast
+        .locator("[data-description]")
+        .evaluate((el) => getComputedStyle(el).color),
+    )
+    .toBe(muted);
+});

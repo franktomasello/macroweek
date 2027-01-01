@@ -7,6 +7,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       className="toaster group"
+      position="bottom-center"
+      richColors={false}
       icons={{
         success: (
           <CircleCheckIcon className="size-4" />
@@ -30,11 +32,20 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
           "--border-radius": "var(--radius)",
+          // Sonner sets a system font of its own.
+          fontFamily: "var(--font-geist-sans)",
         } as React.CSSProperties
       }
       toastOptions={{
+        // Sonner's stylesheet loads unlayered, so overrides need `!`. Its own
+        // colours follow its light theme, not the tokens.
         classNames: {
-          toast: "cn-toast",
+          toast: "cn-toast focus-visible:ring-3! focus-visible:ring-ring/50!",
+          error: "text-destructive!",
+          title: "text-base! font-semibold!",
+          description: "text-sm! text-muted-foreground!",
+          actionButton:
+            "h-11! rounded-lg! border! border-input! bg-background! px-4! text-base! font-semibold! text-foreground! hover:bg-muted! focus-visible:border-ring! focus-visible:ring-3! focus-visible:ring-ring/50!",
         },
       }}
       {...props}
