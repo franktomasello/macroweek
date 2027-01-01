@@ -156,6 +156,18 @@ comments**. It must not reach user-facing copy. Also banned from UI copy: streak
 | `test:e2e` | `playwright test` | Load-bearing, not optional — the only way to verify async Server Components, auth flows, and PWA install. Runs `e2e/` against a production build at 390px in Chromium and WebKit |
 | `db:types` | `supabase gen types typescript --remote="$SUPABASE_PROJECT_REF" --schema public > src/lib/database.types.ts` | Regenerates DB types against the linked remote project |
 
+## Releases
+
+- A push to `main` builds on Vercel. The Deployment Check on the CI job `gate` decides whether
+  that build gets the live address (to be switched on). Until then, a red `main` still goes live.
+- **Normal rollback:** `git revert` and push. It goes through the same gate.
+- **Emergency rollback:** Instant Rollback in Vercel. On the Hobby plan it reaches only the
+  previous deployment. **WARNING: it also turns off automatic assignment of the live address**, so
+  later green pushes do not go live until you promote a deployment (`vercel promote <url>` or the
+  dashboard).
+- **A release that stays held although nothing failed:** CI never ran for that commit
+  (`[skip ci]` or an Actions outage). Re-run CI, or release it with Force Promote in the dashboard.
+
 ## Workflow
 
 Spec-driven development via GSD (`.planning/`). As a solo dev with no human reviewer, the
