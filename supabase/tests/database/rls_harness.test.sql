@@ -1,7 +1,7 @@
 -- The owner-only policy every user table copies, on a fixture that exists only
 -- inside this transaction. Copy the table block and the assertions.
 begin;
-select plan(4);
+select plan(6);
 
 create table public.rls_probe (
   id int primary key,
@@ -21,17 +21,29 @@ select isnt_empty('select 1 from public.rls_probe', 'owner sees own row');
 
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
 select is_empty('select 1 from public.rls_probe', 'other user sees nothing');
--- The update takes the row for itself, which passes `with check`. A too-wide
--- `using` then returns a row and fails this by name instead of raising.
-select is_empty(
-  'update public.rls_probe set user_id = auth.uid() returning id',
-  'other user updates nothing'
-);
+
+-- The other user writes, then the owner looks. No `where` and no `returning`:
+-- either one also applies the select policy, which would hide a too-wide update
+-- or delete policy. The update takes the row for itself, which passes
+-- `with check`.
+update public.rls_probe set user_id = auth.uid();
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+select isnt_empty('select 1 from public.rls_probe', 'other user updates nothing');
+
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+delete from public.rls_probe;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+select isnt_empty('select 1 from public.rls_probe', 'other user deletes nothing');
+
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
 select throws_ok(
   $$insert into public.rls_probe (id, user_id)
     values (3, '00000000-0000-0000-0000-00000000000a')$$,
   '42501', null, 'cannot forge the owner on insert'
 );
+
+set local role anon;
+select throws_ok('select * from public.rls_probe', '42501', null, 'anon cannot read the probe');
 
 reset role;
 select * from finish();

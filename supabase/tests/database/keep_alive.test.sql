@@ -4,7 +4,7 @@
 -- privilege, so a test run as the owner can never see 42501. service_role skips
 -- row-level security but not table grants.
 begin;
-select plan(9);
+select plan(11);
 
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.keep_alive'::regclass),
@@ -14,6 +14,17 @@ select policies_are('public', 'keep_alive', array[]::name[], 'no policies');
 select ok(
   not has_table_privilege('service_role', 'public.keep_alive', 'delete'),
   'service_role has no delete privilege'
+);
+
+-- The grants themselves: with no policy, an insert by a role that does hold the
+-- privilege also raises 42501, so the insert tests below cannot see a grant.
+select table_privs_are(
+  'public', 'keep_alive', 'anon', array[]::text[],
+  'anon holds no privilege on keep_alive'
+);
+select table_privs_are(
+  'public', 'keep_alive', 'authenticated', array[]::text[],
+  'authenticated holds no privilege on keep_alive'
 );
 
 set local role anon;
