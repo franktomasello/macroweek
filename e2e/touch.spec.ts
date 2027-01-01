@@ -179,6 +179,22 @@ test("only a disabled field dims its group", async ({ page }) => {
   expect((await painted("group-disabled")).opacity).toBe("0.5");
 });
 
+// The group fades, so a field that also faded itself would end up at 25%.
+test("a disabled field in a group fades once", async ({ page }) => {
+  await open(page);
+  for (const id of ["group-disabled", "group-textarea"]) {
+    const strength = await page.locator(`#${id}`).evaluate((el) => {
+      (el as HTMLInputElement | HTMLTextAreaElement).disabled = true;
+      let product = 1;
+      for (let n: Element | null = el; n; n = n.parentElement) {
+        product *= Number(getComputedStyle(n).opacity);
+      }
+      return product;
+    });
+    expect(strength, id).toBe(0.5);
+  }
+});
+
 test("a tap on the line under a textarea focuses it", async ({ page }) => {
   await open(page);
   await page.getByText("Seen only by you", { exact: true }).click();
