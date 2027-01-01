@@ -11,7 +11,7 @@ tasks_total: 3
 
 - **Task 1:** `vercel.json` registers `/api/keep-alive` daily at `0 7 * * *`. `npx vercel crons ls`
   lists it, and the first unattended run wrote a row at 2026-12-31 07:41:05 UTC.
-- **Task 2:** `.github/workflows/uptime.yml` checks twice an hour that the public page returns 200
+- **Task 2:** `.github/workflows/uptime.yml` is scheduled twice an hour and checks that the public page returns 200
   and that the keep-alive route returns 401 without its secret. First run on GitHub passed
   (run 53006805361).
 - **Task 3:** Verification sweep passed, results in commit `526c83c`. The publishable key gets
@@ -26,7 +26,9 @@ tasks_total: 3
 **GitHub Actions instead of UptimeRobot.** `01-CONTEXT.md` allows any free monitor that needs no
 payment method. This one needs no new account or key. What differs:
 
-- It checks every 30 minutes, not every 5, and GitHub can delay scheduled runs.
+- It is scheduled every 30 minutes, not every 5, and GitHub skips many scheduled runs. In the first
+  9.5 hours only 1 of about 19 ran (checked 2027-01-01 02:51 UTC). Treat it as a check every few hours,
+  so an outage could go unreported for that long. UptimeRobot would be faster if that matters.
 - A failed run emails whoever last edited the schedule, if their GitHub notifications allow it.
 - GitHub disables schedules in a public repo after 60 days without activity.
   Re-enable with `gh workflow enable uptime.yml`.
