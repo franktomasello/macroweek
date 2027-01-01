@@ -101,7 +101,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 02-05-PLAN.md — Component test page: buttons, text fields and choices at 44/48px
+- [x] 02-05-PLAN.md — Component test page: buttons, text fields and choices at 44/48px
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
@@ -277,7 +277,7 @@ Phase 9 depends only on Phase 2 and may be pulled earlier if wanted, but is sche
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Scaffold and first deploy | 5/5 | Verified, awaiting key replacement |  |
-| 2. Foundations and gates | 4/8 | In Progress | - |
+| 2. Foundations and gates | 5/8 | In Progress | - |
 | 3. Sign in and stay signed in | 0/TBD | Not started | - |
 | 4. Week shell and targets | 0/TBD | Not started | - |
 | 5. Log a day | 0/TBD | Not started | - |

@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-04-PLAN.md
-last_updated: "2027-01-01T17:34:48.302Z"
-last_activity: 2027-01-01 -- Completed 02-04 (theme, components, browser tests)
+stopped_at: Completed 02-05-PLAN.md
+last_updated: "2027-01-01T17:51:42.147Z"
+last_activity: 2027-01-01 -- Completed 02-05 (test page, thumb-sized controls)
 progress:
   total_phases: 10
   completed_phases: 0
   total_plans: 13
-  completed_plans: 9
+  completed_plans: 10
   percent: 0
 ---
 
@@ -26,12 +26,12 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 ## Current Position
 
 Phase: 02 (foundations-and-gates) — EXECUTING
-Plan: 5 of 8
-Plans complete: 4 of 8
+Plan: 6 of 8
+Plans complete: 5 of 8
 Phase 01: 5 of 5 plans, verified 5/5, open for one user action (01-HUMAN-UAT.md)
-Last activity: 2027-01-01 -- Completed 02-04 (theme, components, browser tests)
+Last activity: 2027-01-01 -- Completed 02-05 (test page, thumb-sized controls)
 
-Progress: [█████░░░░░] 50% of Phase 2 plans
+Progress: [██████░░░░] 63% of Phase 2 plans
 
 Live at https://macroweek-mu.vercel.app, region `iad1`. Each plan has a SUMMARY with its deviations.
 
@@ -84,6 +84,7 @@ Live at https://macroweek-mu.vercel.app, region `iad1`. Each plan has a SUMMARY 
 | Phase 02 P02 | 5min | 2 tasks | 5 files |
 | Phase 02 P03 | 8min | 2 tasks | 6 files |
 | Phase 02 P04 | 22min | 4 tasks | 46 files |
+| Phase 02 P05 | 17min | 3 tasks | 20 files |
 
 ## Accumulated Context
 
@@ -104,6 +105,7 @@ Recent decisions affecting current work:
 - [Phase 02-02]: Week math throws a RangeError instead of returning a malformed date
 - [Phase 02-03]: The RLS harness's other-user update takes the row for itself, so a too-wide using clause fails by name instead of aborting the file
 - [Phase 02-04]: The font-heading token maps to Geist like font-sans, so library titles stay Geist
+- [Phase 02-05]: The tabs line variant is removed, because its selected state cannot be inverted
 
 ### Pending Todos
 
@@ -173,6 +175,6 @@ The monitor half of criterion 3 is met by `.github/workflows/uptime.yml`: `gh ru
 
 ## Session Continuity
 
-Last session: 2027-01-01T17:34:40.968Z
-Stopped at: Completed 02-04-PLAN.md
+Last session: 2027-01-01T17:51:42.139Z
+Stopped at: Completed 02-05-PLAN.md
 Resume file: None
