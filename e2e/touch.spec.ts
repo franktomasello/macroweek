@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const CONTROLS =
   "button, a[href], input, textarea, [role=switch], [role=radio], [role=combobox], [role=option], [role=menuitem], [role=tab]";
@@ -256,6 +256,65 @@ for (const scheme of ["light", "dark"] as const) {
         );
       expect.soft(colours.length, `${name} is on the page`).toBeGreaterThan(0);
       expect.soft(colours, name).toEqual(colours.map(() => foreground));
+    }
+  });
+}
+
+// Each overlay is opened and measured on its own: a modal one hides the rest of
+// the page from the passes above.
+const OVERLAYS = [
+  { name: "menu", slot: "dropdown-menu-content", controls: 3 },
+  { name: "dialog", slot: "dialog-content", controls: 4 },
+  { name: "sheet", slot: "sheet-content", controls: 4 },
+  { name: "drawer", slot: "drawer-popup", controls: 4 },
+];
+
+async function openOverlay(page: Page, name: string, slot: string) {
+  const trigger = page.getByRole("button", { name: `Open ${name}` });
+  await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await trigger.click();
+  const popup = page.locator(`[data-slot=${slot}]`);
+  await expect(popup).toBeVisible();
+  // A sheet or drawer starts off its place and moves in.
+  await expect(popup).not.toHaveAttribute("data-starting-style");
+  await settle(page);
+  return popup;
+}
+
+async function closeOverlay(page: Page, popup: Locator) {
+  await page.keyboard.press("Escape");
+  await expect(popup).toBeHidden();
+}
+
+// An overlay is fixed, so a too-wide one never makes the page scroll. Its own
+// box is measured instead.
+async function expectOnScreen(popup: Locator, width: number) {
+  const box = await popup.evaluate((el) => {
+    const { left, right } = el.getBoundingClientRect();
+    return { left, right, overflow: el.scrollWidth - el.clientWidth };
+  });
+  expect(box.left, `left edge at ${width}px`).toBeGreaterThanOrEqual(0);
+  expect(box.right, `right edge at ${width}px`).toBeLessThanOrEqual(width);
+  expect(box.overflow, `overflow at ${width}px`).toBeLessThanOrEqual(0);
+}
+
+for (const { name, slot, controls } of OVERLAYS) {
+  test(`${name} sizes`, async ({ page }) => {
+    await open(page);
+    const popup = await openOverlay(page, name, slot);
+    const inside = await measure(page, `[data-slot=${slot}] :is(${CONTROLS})`);
+    expect(inside.length).toBeGreaterThanOrEqual(controls);
+    expect(tooSmall(inside)).toEqual([]);
+    await closeOverlay(page, popup);
+  });
+
+  test(`${name} fits the screen`, async ({ page }) => {
+    for (const width of [390, 360]) {
+      await page.setViewportSize({ width, height: 844 });
+      await open(page);
+      const popup = await openOverlay(page, name, slot);
+      await expectOnScreen(popup, width);
+      await closeOverlay(page, popup);
     }
   });
 }

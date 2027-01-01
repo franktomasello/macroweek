@@ -6,10 +6,40 @@ import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Card, CardContent } from "@/components/ui/card";
 import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Field,
   FieldContent,
   FieldDescription,
   FieldError,
+  FieldGroup,
   FieldLabel,
   FieldTitle,
 } from "@/components/ui/field";
@@ -30,6 +60,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -171,6 +211,114 @@ function SampleSwitch({
       </div>
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </Field>
+  );
+}
+
+function OverlayExamples() {
+  return (
+    <>
+      <Example state="Dropdown menu">
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="outline" />}>
+            Open menu
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Cardio session</DropdownMenuLabel>
+              <DropdownMenuItem>Edit session</DropdownMenuItem>
+              <DropdownMenuItem>Copy session</DropdownMenuItem>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive">
+              Delete session
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </Example>
+      <Example state="Dialog">
+        <Dialog>
+          <DialogTrigger render={<Button variant="outline" />}>
+            Open dialog
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Edit targets</DialogTitle>
+              <DialogDescription>Targets for training days.</DialogDescription>
+            </DialogHeader>
+            <Field>
+              <FieldLabel htmlFor="dialog-protein">Protein, grams</FieldLabel>
+              <Input
+                id="dialog-protein"
+                inputMode="numeric"
+                defaultValue="180"
+              />
+            </Field>
+            <DialogFooter>
+              <DialogClose render={<Button variant="outline" />}>
+                Cancel
+              </DialogClose>
+              <Button>Save targets</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </Example>
+      <Example state="Sheet">
+        <Sheet>
+          <SheetTrigger render={<Button variant="outline" />}>
+            Open sheet
+          </SheetTrigger>
+          <SheetContent>
+            <SheetHeader>
+              <SheetTitle>Week notes</SheetTitle>
+              <SheetDescription>Dec 28 – Jan 3</SheetDescription>
+            </SheetHeader>
+            <div className="px-4">
+              <Field>
+                <FieldLabel htmlFor="sheet-notes">Notes</FieldLabel>
+                <Textarea id="sheet-notes" />
+              </Field>
+            </div>
+            <SheetFooter>
+              <SheetClose render={<Button variant="outline" />}>
+                Cancel
+              </SheetClose>
+              <Button>Save notes</Button>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
+      </Example>
+      <Example state="Drawer">
+        <Drawer>
+          <DrawerTrigger render={<Button variant="outline" />}>
+            Open drawer
+          </DrawerTrigger>
+          <DrawerContent>
+            <DrawerHeader>
+              <DrawerTitle>Log cardio</DrawerTitle>
+              <DrawerDescription>One session at a time.</DrawerDescription>
+            </DrawerHeader>
+            <FieldGroup className="overflow-y-auto p-4">
+              <Field>
+                <FieldLabel htmlFor="drawer-label">Label</FieldLabel>
+                <Input id="drawer-label" placeholder="Rowing" />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="drawer-calories">
+                  Calories burned
+                </FieldLabel>
+                <Input id="drawer-calories" inputMode="numeric" />
+              </Field>
+            </FieldGroup>
+            <DrawerFooter>
+              <DrawerClose render={<Button variant="outline" />}>
+                Cancel
+              </DrawerClose>
+              <Button>Add session</Button>
+            </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+      </Example>
+    </>
   );
 }
 
@@ -516,6 +664,10 @@ export function Showcase() {
             </FieldLabel>
           </RadioGroup>
         </Example>
+      </Section>
+
+      <Section title="Overlays">
+        <OverlayExamples />
       </Section>
     </main>
   );
