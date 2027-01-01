@@ -88,7 +88,7 @@ Notes: Supabase project must be created in the **same region as the Vercel proje
 Plans:
 **Wave 1**
 
-- [ ] 02-01-PLAN.md — Static gates, Node 24.15 floor, CI workflow with the `gate` job
+- [x] 02-01-PLAN.md — Static gates, Node 24.15 floor, CI workflow with the `gate` job
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -277,7 +277,7 @@ Phase 9 depends only on Phase 2 and may be pulled earlier if wanted, but is sche
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Scaffold and first deploy | 5/5 | Verified, awaiting key replacement |  |
-| 2. Foundations and gates | 0/8 | Planned | - |
+| 2. Foundations and gates | 1/8 | In Progress | - |
 | 3. Sign in and stay signed in | 0/TBD | Not started | - |
 | 4. Week shell and targets | 0/TBD | Not started | - |
 | 5. Log a day | 0/TBD | Not started | - |

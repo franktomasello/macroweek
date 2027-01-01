@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 2 planned (8 plans, 6 waves), ready to execute.
-last_updated: "2027-01-01T16:48:35.265Z"
-last_activity: 2027-01-01 -- Phase 02 execution started
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2027-01-01T16:56:57.226Z"
+last_activity: 2027-01-01 -- Completed 02-01 (static gates and CI)
 progress:
   total_phases: 10
   completed_phases: 0
   total_plans: 13
-  completed_plans: 5
+  completed_plans: 6
   percent: 0
 ---
 
@@ -26,12 +26,12 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 ## Current Position
 
 Phase: 02 (foundations-and-gates) — EXECUTING
-Plan: 1 of 8
-Plans complete: 0 of 8
+Plan: 2 of 8
+Plans complete: 1 of 8
 Phase 01: 5 of 5 plans, verified 5/5, open for one user action (01-HUMAN-UAT.md)
-Last activity: 2027-01-01 -- Phase 02 execution started
+Last activity: 2027-01-01 -- Completed 02-01 (static gates and CI)
 
-Progress: [░░░░░░░░░░] 0% of Phase 2 plans
+Progress: [█░░░░░░░░░] 13% of Phase 2 plans
 
 Live at https://macroweek-mu.vercel.app, region `iad1`. Each plan has a SUMMARY with its deviations.
 
@@ -80,6 +80,7 @@ Live at https://macroweek-mu.vercel.app, region `iad1`. Each plan has a SUMMARY 
 *Updated after each plan completion*
 | Phase 01 P02 | 35min | 3 tasks | 16 files |
 | Phase 01 P03 | 20min | 1 tasks | 2 files |
+| Phase 02 P01 | 8min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -96,6 +97,7 @@ Recent decisions affecting current work:
 - [Phase 01]: 01-02: Scaffolded into a sibling temp dir then merged, passing --no-react-compiler --no-cache-components explicitly (create-next-app's unflagged default silently enables Cache Components) and --no-agents-md (CLAUDE.md already serves that role).
 - [Phase 01]: 01-02: At Task 3's human-verify gate, typescript pinned exactly to 6.0.3 (no caret), eslint downgraded from ^10 to ^9, and tailwindcss bumped 4.3.3 -> 4.3.5 to match CLAUDE.md's stated pin and the real on-disk peerDependency ceilings.
 - [Phase 01-03]: vercel link --yes auto-connects an already-public GitHub repo; explicit vercel git connect is then an idempotent confirmation, not a required second step
+- [Phase 02-01]: The dynamic-import gate forbids admin.ts in the data layer too, matching ESLint and CLAUDE.md over the plan wording.
 
 ### Pending Todos
 
@@ -165,6 +167,6 @@ The monitor half of criterion 3 is met by `.github/workflows/uptime.yml`: `gh ru
 
 ## Session Continuity
 
-Last session: 2027-01-01T03:13:36.592Z
-Stopped at: Phase 2 planned (8 plans, 6 waves), ready to execute.
-Resume file: .planning/phases/02-foundations-and-gates/02-01-PLAN.md
+Last session: 2027-01-01T16:56:57.213Z
+Stopped at: Completed 02-01-PLAN.md
+Resume file: None
