@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Phase 01: all 5 plans COMPLETE. Phase verification waits on criterion 3, which needs a second unattended cron run (from 2027-01-01 08:00 UTC, see Deferred Items)."
-last_updated: "2026-12-30T16:12:09.601Z"
+stopped_at: "Phase 2 context gathered. Phase 1 still awaits criterion 3 (second unattended cron run, from 2027-01-01 08:00 UTC)."
+last_updated: "2027-01-01T02:51:31.993Z"
 last_activity: 2026-12-31
 progress:
   total_phases: 10
@@ -43,10 +43,12 @@ Live at https://macroweek-mu.vercel.app, region `iad1`. Each plan has a SUMMARY 
 - Node is shell-scoped. Prefix every Bash call running node/npm/npx with
   `export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm use 24` — a fresh shell
   defaults to v25.8.2 and fails the 24.15 floor.
+
 - A gitignored project `.npmrc` redirects npm to a reachable feed, because
   registry.npmjs.org is unreachable from this machine. `npm install -g` ignores it and fails.
   **After any install that changes `package-lock.json`, check that every `resolved` URL still says
   `registry.npmjs.org`** — the redirect can write its own host into the lockfile (review CR-01).
+
 - Use `npx vercel` and `npx supabase`; neither is installed globally.
 - `vercel login` works headlessly through a device link. `supabase login` does not (needs a TTY).
 - The Supabase project is not CLI-linked and has no `supabase/config.toml`. `SUPABASE_DB_PASSWORD`
@@ -137,10 +139,12 @@ Must be satisfied before: Phase 2's verification gate (/gsd:verify-work for Phas
 
 **Why a run log is necessary — criterion 3 is not retrospectively verifiable
 without it.** Two independent constraints, both confirmed 2026-12-31:
+
 1. `public.keep_alive` holds a **single row** (`id smallint primary key default 1`
    + `keep_alive_single_row` CHECK) and the route *upserts* it, so only the
    **latest** ping is ever visible. `select count(*)` returns 1 forever; the
    number of executions is not stored anywhere in the database.
+
 2. Vercel Hobby does not keep runtime logs that long. `vercel logs --since` for the 07:41
    window, queried ~9h later, returned "The hobby plan does not retain runtime logs for the
    requested time range." The dashboard's Cron Jobs page has not been checked.
@@ -157,6 +161,6 @@ The monitor half of criterion 3 is met by `.github/workflows/uptime.yml`: `gh ru
 
 ## Session Continuity
 
-Last session: 2026-12-31
-Stopped at: Phase 01: all 5 plans COMPLETE. Phase verification waits on criterion 3, which needs a second unattended cron run (from 2027-01-01 08:00 UTC, see Deferred Items).
-Resume file: None
+Last session: 2027-01-01T02:51:31.965Z
+Stopped at: Phase 2 context gathered. Phase 1 still awaits criterion 3 (second unattended cron run, from 2027-01-01 08:00 UTC).
+Resume file: .planning/phases/02-foundations-and-gates/02-CONTEXT.md
