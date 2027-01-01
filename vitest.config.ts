@@ -2,11 +2,13 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tsconfigPaths from "vite-tsconfig-paths";
 
-// Empty-app config — no test files yet. The first real suite is Phase 2's
-// week.ts TZ matrix (see VALIDATION.md Wave 0 Requirements).
+// include is explicit: the gate tests live in scripts/ (their fixtures hold
+// strings the gates ban from src/) and would be skipped silently otherwise if it
+// named src/ alone. It also keeps Vitest out of the later e2e/ folder.
 export default defineConfig({
   plugins: [react(), tsconfigPaths()],
   test: {
     environment: "jsdom",
+    include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
   },
 });
