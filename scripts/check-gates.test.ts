@@ -4,7 +4,13 @@
 // fixture here. This file lives in scripts/, not src/: its fixtures contain the
 // banned strings and the gates scan src/. The node environment is for the
 // ESLint Node API.
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -49,18 +55,24 @@ describe("toISOString gate", () => {
     ["a non-null assertion", "d.toISOString()!.slice(0, 10);"],
     ["a satisfies wrapper", "(d.toISOString() satisfies string).slice(0);"],
     ["element access", 'd.toISOString()["slice"](0, 10);'],
+    ["substring", "d.toISOString().substring(0, 10);"],
+    ["substr", "d.toISOString().substr(0, 10);"],
+    ["replace", 'd.toISOString().replace(/T.*/, "");'],
+    ["match", "d.toISOString().match(/^[^T]+/);"],
+    ["toJSON", "d.toJSON().slice(0, 10);"],
   ])("reports %s", async (_name, code) => {
     const found = await checkIsoSlice(file("src/lib/a.ts", code));
     expect(found).toHaveLength(1);
     expect(found[0]).toContain("src/lib/a.ts:1");
   });
 
-  it("accepts a timestamp that is not cut into a day", async () => {
-    expect(
-      await checkIsoSlice(
-        file("src/lib/a.ts", "const at = new Date().toISOString();"),
-      ),
-    ).toEqual([]);
+  it.each([
+    ["a plain toISOString()", "const at = new Date().toISOString();"],
+    ["a plain toJSON()", "const at = new Date().toJSON();"],
+    ["replace on another string", 'label.replace(/ /g, "-");'],
+    ["replace on another call", 'label.trim().replace(/ /g, "-");'],
+  ])("accepts %s", async (_name, code) => {
+    expect(await checkIsoSlice(file("src/lib/a.ts", code))).toEqual([]);
   });
 });
 
@@ -70,21 +82,54 @@ describe("dynamic Supabase import gate", () => {
   const route = "src/app/api/keep-alive/route.ts";
 
   it.each([client, admin])("reports %s in a src/app file", async (code) => {
-    expect(
-      await checkDynamicImports(file("src/app/x.tsx", code)),
-    ).toHaveLength(1);
+    expect(await checkDynamicImports(file("src/app/x.tsx", code))).toHaveLength(
+      1,
+    );
   });
 
   it("lets the data layer load a client", async () => {
+    expect(await checkDynamicImports(file("src/lib/db/x.ts", client))).toEqual(
+      [],
+    );
+  });
+
+  it.each([
+    ["src/lib/x.js", client],
+    ["src/lib/x.mts", admin],
+  ])("reports a forbidden import() in %s", async (path, code) => {
+    expect(await checkDynamicImports(file(path, code))).toHaveLength(1);
+  });
+
+  it.each([
+    ["date-fns", "src/lib/x.ts"],
+    ["date-fns/startOfWeek", "src/lib/db/x.ts"],
+    ["date-fns", route],
+    ["date-fns", "src/components/ui/calendar.tsx"],
+    ["react-day-picker", "src/app/x.tsx"],
+    ["react-day-picker", "src/lib/db/x.ts"],
+    ["react-day-picker", route],
+  ])("reports import(%j) in %s", async (specifier, path) => {
     expect(
-      await checkDynamicImports(file("src/lib/db/x.ts", client)),
+      await checkDynamicImports(file(path, `await import("${specifier}");`)),
+    ).toHaveLength(1);
+  });
+
+  it("lets calendar.tsx load react-day-picker, and no Supabase module", async () => {
+    const calendar = "src/components/ui/calendar.tsx";
+    expect(
+      await checkDynamicImports(
+        file(calendar, 'await import("react-day-picker");'),
+      ),
     ).toEqual([]);
+    expect(await checkDynamicImports(file(calendar, client))).toHaveLength(1);
   });
 
   // admin.ts has one importer (CLAUDE.md), and the ESLint rule says the same.
   it.each([
     ["src/lib/db/x.ts", admin],
     ["src/lib/supabase/server.ts", 'await import("./admin");'],
+    ["src/lib/supabase/a/b.ts", 'await import("../admin");'],
+    ["src/lib/supabase/a/b/c.ts", 'await import("../../admin.js");'],
   ])("reports admin.ts loaded from %s", async (path, code) => {
     expect(await checkDynamicImports(file(path, code))).toHaveLength(1);
   });
@@ -97,21 +142,54 @@ describe("dynamic Supabase import gate", () => {
 
 describe("ESLint boundary rule", () => {
   const eslint = new ESLint({ cwd: join(import.meta.dirname, "..") });
-  const code =
-    'import { createClient } from "@supabase/supabase-js";\nexport const c = createClient;\n';
-  const rules = async (filePath: string) => {
-    const [result] = await eslint.lintText(code, { filePath });
-    return result?.messages.map((m) => m.ruleId);
+  const importing = (specifier: string) =>
+    `import * as m from "${specifier}";\nexport const c = m;\n`;
+  const restricted = async (filePath: string, specifier: string) => {
+    const [result] = await eslint.lintText(importing(specifier), { filePath });
+    return result?.messages.filter((m) => m.ruleId === "no-restricted-imports");
   };
+  const client = "@supabase/supabase-js";
+  const admin = "@/lib/supabase/admin";
+  const calendar = "src/components/ui/calendar.tsx";
+  const route = "src/app/api/keep-alive/route.ts";
 
-  it("fires outside the data layer", { timeout: 30_000 }, async () => {
-    expect(await rules("src/app/x.tsx")).toContain("no-restricted-imports");
+  it.each([
+    ["src/app/x.tsx", client],
+    ["src/lib/x.js", client],
+    ["src/lib/x.js", admin],
+    ["src/lib/x.jsx", admin],
+    ["src/lib/x.mjs", admin],
+    ["src/lib/x.cjs", admin],
+    ["src/lib/x.mts", admin],
+    ["src/lib/x.cts", admin],
+    ["src/lib/db/x.js", admin],
+    ["src/lib/db/x.mts", admin],
+    ["src/lib/supabase/x.mjs", "./admin"],
+    ["src/lib/supabase/a/b.ts", "../admin"],
+    ["src/lib/supabase/a/b/c.ts", "../../admin.js"],
+    ["src/lib/x.ts", "date-fns"],
+    ["src/lib/x.js", "date-fns/startOfWeek"],
+    ["src/lib/db/x.ts", "date-fns"],
+    [route, "date-fns"],
+    [calendar, "date-fns"],
+    ["src/app/x.tsx", "react-day-picker"],
+    ["src/components/ui/other.tsx", "react-day-picker"],
+    ["src/lib/db/x.ts", "react-day-picker"],
+    [route, "react-day-picker"],
+    [calendar, client],
+    [calendar, admin],
+    [route, client],
+  ])("fires in %s on %s", { timeout: 30_000 }, async (path, specifier) => {
+    expect(await restricted(path, specifier)).toHaveLength(1);
   });
 
-  it("is quiet inside the data layer", { timeout: 30_000 }, async () => {
-    expect(await rules("src/lib/db/x.ts")).not.toContain(
-      "no-restricted-imports",
-    );
+  it.each([
+    ["src/lib/db/x.ts", client],
+    ["src/lib/db/x.js", client],
+    [route, admin],
+    [calendar, "react-day-picker"],
+  ])("is quiet in %s on %s", { timeout: 30_000 }, async (path, specifier) => {
+    expect(await restricted(path, specifier)).toEqual([]);
   });
 });
 
@@ -183,7 +261,13 @@ describe("lockfile gate", () => {
 });
 
 describe("gate-needs gate", () => {
-  const workflow = (needs: string, extra = "") =>
+  const always = "    if: ${{ always() }}";
+  const run = `        run: test "\${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "false"`;
+  const workflow = (
+    needs: string,
+    extra = "",
+    { condition = always, step = run } = {},
+  ) =>
     [
       "name: CI",
       "jobs:",
@@ -195,14 +279,69 @@ describe("gate-needs gate", () => {
       "    runs-on: ubuntu-latest",
       extra,
       "  gate:",
+      condition,
       needs,
       "    runs-on: ubuntu-latest",
+      "    steps:",
+      "      - name: Every other job succeeded",
+      step,
       "",
     ].join("\n");
   const all = "    needs: [static, e2e]";
 
   it("accepts a gate that needs every other job", () => {
     expect(checkGateNeeds(workflow(all))).toEqual([]);
+  });
+
+  it("accepts the real workflow", () => {
+    const path = join(import.meta.dirname, "../.github/workflows/ci.yml");
+    expect(checkGateNeeds(readFileSync(path, "utf8"))).toEqual([]);
+  });
+
+  // Each of these lets a failed job end with a green gate.
+  it.each([
+    [
+      "continue-on-error on a job",
+      workflow(all, "    continue-on-error: true"),
+      "continue-on-error",
+    ],
+    [
+      "continue-on-error on a step",
+      workflow(
+        all,
+        "    steps:\n      - run: npm test\n        continue-on-error: true",
+      ),
+      "continue-on-error",
+    ],
+    [
+      "a gate without always()",
+      workflow(all, "", { condition: "" }),
+      "always()",
+    ],
+    [
+      "a gate on another condition",
+      workflow(all, "", { condition: "    if: ${{ success() }}" }),
+      "always()",
+    ],
+    [
+      "a gate step that tests nothing",
+      workflow(all, "", { step: "        run: true" }),
+      "gate step",
+    ],
+    [
+      "a gate step that can be skipped",
+      workflow(all, "", { step: `        if: false\n${run}` }),
+      "gate step",
+    ],
+    [
+      "a gate step that ignores failure",
+      workflow(all, "", { step: `${run.replace("'failure'", "'x'")}` }),
+      "gate step",
+    ],
+  ])("rejects %s", (_name, text, why) => {
+    const found = checkGateNeeds(text);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain(why);
   });
 
   it("names the job left out of gate.needs", () => {
@@ -217,7 +356,10 @@ describe("gate-needs gate", () => {
     ["no jobs block", "name: CI\n"],
     ["no gate job", "jobs:\n  static:\n    runs-on: ubuntu-latest\n"],
     ["a gate with no needs", workflow("")],
-    ["needs as a block list", workflow("    needs:\n      - static\n      - e2e")],
+    [
+      "needs as a block list",
+      workflow("    needs:\n      - static\n      - e2e"),
+    ],
     ["two needs entries", workflow(`${all}\n${all}`)],
     ["a quoted job key", workflow(all, '  "db":')],
     ["a job key with a trailing comment", workflow(all, "  db: # later")],

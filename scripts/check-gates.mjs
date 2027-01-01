@@ -41,7 +41,12 @@ async function walk(files, visit) {
   const violations = [];
   for (const { path, text } of files) {
     if (!CODE_FILE.test(path)) continue;
-    const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+    const source = ts.createSourceFile(
+      path,
+      text,
+      ts.ScriptTarget.Latest,
+      true,
+    );
     const report = (node, message) => {
       const { line } = source.getLineAndCharacterOfPosition(node.getStart());
       violations.push(`${path}:${line + 1}: ${message}`);
@@ -55,8 +60,8 @@ async function walk(files, visit) {
   return violations;
 }
 
-// toISOString() is UTC, so slicing a day out of it gives tomorrow's date every
-// evening west of Greenwich. A value first stored in a variable is knowingly not
+// toISOString() and toJSON() are UTC, so cutting a day out of either gives
+// tomorrow's date every evening west of Greenwich. A value first stored in a variable is knowingly not
 // caught: the IsoDate type and the TZ tests cover that.
 export const checkIsoSlice = (files) =>
   walk(files, (ts, node, _path, report) => {
@@ -78,18 +83,29 @@ export const checkIsoSlice = (files) =>
         return n.argumentExpression.text;
       }
     };
-    if (!/^(slice|split)$/.test(member(node) ?? "")) return;
+    const cuts = /^(slice|split|substring|substr|replace|match)$/;
+    if (!cuts.test(member(node) ?? "")) return;
     const call = unwrap(node.expression);
     if (!ts.isCallExpression(call)) return;
-    if (member(unwrap(call.expression)) !== "toISOString") return;
-    report(node, "toISOString() cut into a day is a UTC date. Use IsoDate.");
+    const source = member(unwrap(call.expression));
+    if (!/^(toISOString|toJSON)$/.test(source ?? "")) return;
+    report(node, `${source}() cut into a day is a UTC date. Use IsoDate.`);
   });
 
-// The same three layers as eslint.config.mjs, for import(), which
+// The same layers as eslint.config.mjs, for import(), which
 // no-restricted-imports does not see. Change the two together.
+//
+// A relative ./admin or ../admin counts as admin.ts, so the data layer may not
+// have a file of its own called admin.
 const SUPABASE_MODULE = /^@supabase\/|(^|\/)supabase(\/|$)/;
-const ADMIN_MODULE = /(^|\/)supabase\/admin(\.[jt]s)?$|^\.\/admin(\.[jt]s)?$/;
+const ADMIN_MODULE =
+  /(^|\/)supabase\/admin(\.[jt]s)?$|^(\.\.?\/)+admin(\.[jt]s)?$/;
 function forbiddenImport(path, specifier) {
+  // date-fns and a bare DayPicker start the week on Sunday.
+  if (/^date-fns/.test(specifier)) return true;
+  if (/^react-day-picker/.test(specifier)) {
+    if (path !== "src/components/ui/calendar.tsx") return true;
+  }
   if (path === "src/app/api/keep-alive/route.ts") {
     return /^@supabase\/|(^|\/)supabase\/(?!admin$)/.test(specifier);
   }
@@ -112,7 +128,7 @@ export const checkDynamicImports = (files) =>
     if (!forbiddenImport(path, argument.text)) return;
     report(
       node,
-      `import("${argument.text}") crosses the data-layer boundary (CLAUDE.md, Architecture).`,
+      `import("${argument.text}") is not allowed here: it crosses the data-layer boundary or brings a Sunday week (CLAUDE.md, Architecture and Dates).`,
     );
   });
 
@@ -165,16 +181,20 @@ export function checkLockfile(lockText) {
     ([, entry]) => entry.resolved !== undefined,
   );
   if (entries.length === 0) {
-    return ["package-lock.json has no resolved entries, so nothing was checked."];
+    return [
+      "package-lock.json has no resolved entries, so nothing was checked.",
+    ];
   }
   // The URL itself is not printed: CI logs of a public repo are public.
   return entries
     .filter(([, entry]) => !String(entry.resolved).startsWith(REGISTRY))
     .map(
-      ([name]) =>
-        `package-lock.json: ${name} is not resolved from ${REGISTRY}`,
+      ([name]) => `package-lock.json: ${name} is not resolved from ${REGISTRY}`,
     );
 }
+
+// The one step of gate, word for word: any result but success fails it.
+const GATE_STEP = `        run: test "\${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "false"`;
 
 // Vercel will require only the CI job named gate, so a job missing from
 // gate.needs could fail without holding the release. There is no YAML parser
@@ -212,9 +232,32 @@ export function checkGateNeeds(ciText) {
     return fail("gate needs exactly one single-line needs: [a, b] entry.");
   }
   const needed = new Set(list[1].split(",").map((name) => name.trim()));
-  return [...jobs.keys()]
+  const violations = [...jobs.keys()]
     .filter((name) => name !== "gate" && !needed.has(name))
     .flatMap((name) => fail(`job ${name} is not listed in gate.needs.`));
+
+  // A failure that is swallowed reaches gate as success.
+  for (const [name, body] of jobs) {
+    if (body.some((line) => line.includes("continue-on-error"))) {
+      violations.push(...fail(`job ${name} uses continue-on-error.`));
+    }
+  }
+  // Without always(), gate is skipped after a failure, and a skipped required
+  // check can pass.
+  const conditions = gate.filter((line) => /^ {4}if:/.test(line));
+  if (conditions.join("\n") !== "    if: ${{ always() }}") {
+    violations.push(...fail("gate needs exactly if: ${{ always() }}."));
+  }
+  const steps = gate.indexOf("    steps:");
+  const [title, run, ...more] = steps === -1 ? [] : gate.slice(steps + 1);
+  if (
+    !/^ {6}- name: \S/.test(title ?? "") ||
+    run !== GATE_STEP ||
+    more.length
+  ) {
+    violations.push(...fail("the gate step was changed or added to."));
+  }
+  return violations;
 }
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
