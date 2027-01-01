@@ -249,7 +249,7 @@ Phase 9 depends only on Phase 2 and may be pulled earlier if wanted, but is sche
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Scaffold and first deploy | 5/5 | Awaiting criterion 3 |  |
+| 1. Scaffold and first deploy | 5/5 | Verified, awaiting key replacement |  |
 | 2. Foundations and gates | 0/TBD | Not started | - |
 | 3. Sign in and stay signed in | 0/TBD | Not started | - |
 | 4. Week shell and targets | 0/TBD | Not started | - |

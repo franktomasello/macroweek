@@ -35,8 +35,10 @@ Live at https://macroweek-mu.vercel.app, region `iad1`. Each plan has a SUMMARY 
 
 ## Blockers
 
-- **Cron run 2 (criterion 3).** Nothing to do but wait, see Deferred Items. Then run phase
-  verification and mark the phase complete. Phase 2 can be discussed and planned meanwhile.
+- **Production uses the legacy `service_role` key, and Supabase plans to remove those in early 2027.**
+  When that happens the keep-alive cron fails and the database can be paused. Only the user can fix it:
+  copy the `sb_secret_…` key from the Supabase dashboard into `.env.local` and the Vercel project, then
+  redeploy. The API returns that key masked, so it cannot be fetched from here (01-04-SUMMARY, item 3).
 
 **Environment constraints for any future executor (not in any plan):**
 
@@ -120,10 +122,10 @@ Items acknowledged and carried forward from previous milestone close:
 
 | Category | Item | Status | Deferred At |
 |----------|------|--------|-------------|
-| Verification | Criterion 3: keep-alive cron executed >=2x in production (ROADMAP Phase 1) | **1 of 2 runs confirmed** — check back 2027-01-01 | 2026-12-30 |
+| Verification | Criterion 3: keep-alive cron executed >=2x in production (ROADMAP Phase 1) | **Met 2027-01-01** — 2 of 2 runs confirmed, uptime monitor green | 2026-12-30 |
 
 ```
-DEFERRED: Criterion 3 (keep-alive cron executed >=2x in production)
+MET 2027-01-01: Criterion 3 (keep-alive cron executed >=2x in production)
 Deployed:     2026-12-30
 Check back:   2027-01-01
 Must be satisfied before: Phase 2's verification gate (/gsd:verify-work for Phase 2)
@@ -135,7 +137,7 @@ Must be satisfied before: Phase 2's verification gate (/gsd:verify-work for Phas
 |---|-----------------|-------------|----------|
 | — | 2026-12-30 17:42:10 | no | manual `curl` during 01-04 wiring — does NOT count toward criterion 3 |
 | 1 | **2026-12-31 07:41:05** | **yes** | Vercel Cron `0 7 * * *`; no human or agent action at that time; row written by the deployed function |
-| 2 | *(expected ~2027-01-01 07:0x)* | — | — |
+| 2 | **2027-01-01 07:41:05** | **yes** | Vercel Cron `0 7 * * *`; read at 16:45 UTC with a read-only query as `service_role`, before anything called the route |
 
 **Why a run log is necessary — criterion 3 is not retrospectively verifiable
 without it.** Two independent constraints, both confirmed 2026-12-31:
