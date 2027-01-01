@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-02-PLAN.md
-last_updated: "2027-01-01T17:02:33.293Z"
-last_activity: 2027-01-01 -- Completed 02-02 (week module)
+stopped_at: Completed 02-03-PLAN.md
+last_updated: "2027-01-01T17:11:51.356Z"
+last_activity: 2027-01-01 -- Completed 02-03 (database permission tests)
 progress:
   total_phases: 10
   completed_phases: 0
   total_plans: 13
-  completed_plans: 7
+  completed_plans: 8
   percent: 0
 ---
 
@@ -26,12 +26,12 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 ## Current Position
 
 Phase: 02 (foundations-and-gates) — EXECUTING
-Plan: 3 of 8
-Plans complete: 2 of 8
+Plan: 4 of 8
+Plans complete: 3 of 8
 Phase 01: 5 of 5 plans, verified 5/5, open for one user action (01-HUMAN-UAT.md)
-Last activity: 2027-01-01 -- Completed 02-02 (week module)
+Last activity: 2027-01-01 -- Completed 02-03 (database permission tests)
 
-Progress: [███░░░░░░░] 25% of Phase 2 plans
+Progress: [████░░░░░░] 38% of Phase 2 plans
 
 Live at https://macroweek-mu.vercel.app, region `iad1`. Each plan has a SUMMARY with its deviations.
 
@@ -55,7 +55,7 @@ Live at https://macroweek-mu.vercel.app, region `iad1`. Each plan has a SUMMARY 
 
 - Use `npx vercel` and `npx supabase`; neither is installed globally.
 - `vercel login` works headlessly through a device link. `supabase login` does not (needs a TTY).
-- The Supabase project is not CLI-linked and has no `supabase/config.toml`. `SUPABASE_DB_PASSWORD`
+- The Supabase project is not CLI-linked. `supabase/config.jsonc` is for the local and CI database only. `SUPABASE_DB_PASSWORD`
   in `.env.local` belongs to a project that was never created. Ignore it.
 
 ## Performance Metrics
@@ -82,6 +82,7 @@ Live at https://macroweek-mu.vercel.app, region `iad1`. Each plan has a SUMMARY 
 | Phase 01 P03 | 20min | 1 tasks | 2 files |
 | Phase 02 P01 | 8min | 2 tasks | 8 files |
 | Phase 02 P02 | 5min | 2 tasks | 5 files |
+| Phase 02 P03 | 8min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -100,6 +101,7 @@ Recent decisions affecting current work:
 - [Phase 01-03]: vercel link --yes auto-connects an already-public GitHub repo; explicit vercel git connect is then an idempotent confirmation, not a required second step
 - [Phase 02-01]: The dynamic-import gate forbids admin.ts in the data layer too, matching ESLint and CLAUDE.md over the plan wording.
 - [Phase 02-02]: Week math throws a RangeError instead of returning a malformed date
+- [Phase 02-03]: The RLS harness's other-user update takes the row for itself, so a too-wide using clause fails by name instead of aborting the file
 
 ### Pending Todos
 
@@ -169,6 +171,6 @@ The monitor half of criterion 3 is met by `.github/workflows/uptime.yml`: `gh ru
 
 ## Session Continuity
 
-Last session: 2027-01-01T17:02:33.285Z
-Stopped at: Completed 02-02-PLAN.md
+Last session: 2027-01-01T17:11:51.346Z
+Stopped at: Completed 02-03-PLAN.md
 Resume file: None

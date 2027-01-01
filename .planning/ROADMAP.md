@@ -93,7 +93,7 @@ Plans:
 **Wave 2** *(blocked on Wave 1 completion)*
 
 - [x] 02-02-PLAN.md — Monday-start week module, tested in three time zones
-- [ ] 02-03-PLAN.md — Local Supabase, pgTAP tests, broken-policy proof
+- [x] 02-03-PLAN.md — Local Supabase, pgTAP tests, broken-policy proof
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -277,7 +277,7 @@ Phase 9 depends only on Phase 2 and may be pulled earlier if wanted, but is sche
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Scaffold and first deploy | 5/5 | Verified, awaiting key replacement |  |
-| 2. Foundations and gates | 2/8 | In Progress | - |
+| 2. Foundations and gates | 3/8 | In Progress | - |
 | 3. Sign in and stay signed in | 0/TBD | Not started | - |
 | 4. Week shell and targets | 0/TBD | Not started | - |
 | 5. Log a day | 0/TBD | Not started | - |
