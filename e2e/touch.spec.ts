@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const CONTROLS =
-  "button, a[href], input, textarea, [role=switch], [role=radio], [role=combobox], [role=option], [role=menuitem], [role=tab]";
+  "button, a[href], input, select, textarea, [role=switch], [role=radio], [role=combobox], [role=option], [role=menuitem], [role=tab]";
 
 // A control mid-zoom reads smaller than it is, so nothing is measured until the
 // page is still.
@@ -122,9 +122,10 @@ test("text field font size", async ({ page }) => {
 
 test("text field height", async ({ page }) => {
   await open(page);
+  // A group with a line above or below, or a textarea, is taller on purpose.
   const fields = await measure(
     page,
-    "[data-slot=input], [data-slot=input-group]",
+    "[data-slot=input], [data-slot=input-group]:not(:has([data-align^=block], textarea))",
   );
   expect(fields.length).toBeGreaterThanOrEqual(6);
   expect(fields.filter((f) => f.height !== 48)).toEqual([]);
@@ -150,6 +151,39 @@ test("invalid field description", async ({ page }) => {
 
 const tooSmall = (controls: Awaited<ReturnType<typeof measure>>) =>
   controls.filter((c) => c.width < 44 || c.height < 44);
+
+test("one-character buttons", async ({ page }) => {
+  await open(page);
+  const buttons = await measure(page, "[data-slot=button-group] button");
+  expect(buttons.length).toBeGreaterThanOrEqual(6);
+  expect(tooSmall(buttons)).toEqual([]);
+});
+
+test("input with a line above or below", async ({ page }) => {
+  await open(page);
+  const inputs = await measure(page, "#group-above, #group-below");
+  expect(inputs).toHaveLength(2);
+  expect(tooSmall(inputs)).toEqual([]);
+});
+
+test("only a disabled field dims its group", async ({ page }) => {
+  await open(page);
+  const painted = (id: string) =>
+    page.locator(`[data-slot=input-group]:has(#${id})`).evaluate((el) => {
+      const { opacity, backgroundColor } = getComputedStyle(el);
+      return { opacity, backgroundColor };
+    });
+  const normal = await painted("group-button");
+  expect(normal.opacity).toBe("1");
+  expect(await painted("group-empty")).toEqual(normal);
+  expect((await painted("group-disabled")).opacity).toBe("0.5");
+});
+
+test("a tap on the line under a textarea focuses it", async ({ page }) => {
+  await open(page);
+  await page.getByText("Seen only by you", { exact: true }).click();
+  await expect(page.locator("#group-textarea")).toBeFocused();
+});
 
 const size = (controls: Awaited<ReturnType<typeof measure>>) =>
   controls.map(({ width, height }) => `${width}x${height}`);
@@ -358,7 +392,9 @@ for (const scheme of ["light", "dark"] as const) {
       probe.remove();
       return { backgroundColor, color };
     });
-    const day = page.locator("[data-slot=calendar] [data-selected-single=true]");
+    const day = page.locator(
+      "[data-slot=calendar] [data-selected-single=true]",
+    );
     const painted = () =>
       day.evaluate((el) => {
         const { backgroundColor, color } = getComputedStyle(el);
@@ -368,6 +404,57 @@ for (const scheme of ["light", "dark"] as const) {
     await day.hover();
     await settle(page);
     await expect.poll(painted).toEqual(expected);
+  });
+}
+
+test("month and year dropdown sizes", async ({ page }) => {
+  await open(page);
+  const popup = await openOverlay(page, "month picker", "popover-content");
+  const dropdowns = await measure(page, "[data-slot=calendar] select");
+  expect(dropdowns).toHaveLength(2);
+  expect(tooSmall(dropdowns)).toEqual([]);
+  // Nothing may lie over them: the month arrows share their row.
+  for (const dropdown of await popup.locator("select").all()) {
+    expect(
+      await dropdown.evaluate((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [2, width / 2, width - 2].every(
+          (dx) => document.elementFromPoint(x + dx, y + height / 2) === el,
+        );
+      }),
+    ).toBe(true);
+  }
+  await expectOnScreen(popup, 390);
+  await closeOverlay(page, popup);
+});
+
+test("submenu is at least 192px wide", async ({ page }) => {
+  await open(page);
+  await openOverlay(page, "menu", "dropdown-menu-content");
+  await page.getByRole("menuitem", { name: "Move to" }).click();
+  const submenu = page.locator("[data-slot=dropdown-menu-sub-content]");
+  await expect(submenu).toBeVisible();
+  await settle(page);
+  expect((await submenu.boundingBox())!.width).toBeGreaterThanOrEqual(192);
+  expect(tooSmall(await measure(page, "[role=menuitem]"))).toEqual([]);
+});
+
+for (const { name, slot, button } of [
+  { name: "long dialog", slot: "dialog-content", button: "Save long targets" },
+  { name: "long sheet", slot: "sheet-content", button: "Save long notes" },
+]) {
+  test(`${name} scrolls to its last button`, async ({ page }) => {
+    await open(page);
+    const popup = await openOverlay(page, name, slot);
+    const last = popup.getByRole("button", { name: button });
+    // The wheel, not scrollIntoView: that also moves a box a person cannot.
+    await popup.hover();
+    await page.mouse.wheel(0, 5000);
+    await expect(last).toBeInViewport({ ratio: 1 });
+    const box = (await last.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(844);
+    await expectOnScreen(popup, 390);
   });
 }
 
@@ -383,8 +470,8 @@ test("calendar fits the screen", async ({ page }) => {
 
 async function raiseToast(page: Page, button: string, title: string) {
   const trigger = page.getByRole("button", { name: button });
-  await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
-  await trigger.click();
+  // By keyboard: a toast already up can lie over the trigger.
+  await trigger.press("Enter");
   const toast = page.locator("[data-sonner-toast]", { hasText: title });
   await expect(toast).toHaveAttribute("data-mounted", "true");
   await settle(page);
@@ -393,18 +480,22 @@ async function raiseToast(page: Page, button: string, title: string) {
 
 test("toast button size", async ({ page }) => {
   await open(page);
-  // The undo toast last, so that it is the one in front.
-  for (const [button, title] of [
-    ["Show message", "Targets saved"],
-    ["Show error", "Your targets were not saved."],
-    ["Show undo", "Cardio session deleted"],
+  // Each is measured while it is in front: the ones behind are drawn smaller.
+  for (const [button, title, count] of [
+    ["Show message", "Targets saved", 0],
+    ["Show error", "Your targets were not saved.", 0],
+    ["Show choice", "Copy last week?", 2],
+    ["Show undo", "Cardio session deleted", 1],
   ] as const) {
     const toast = await raiseToast(page, button, title);
     await expectOnScreen(toast, 390);
+    const buttons = await measure(
+      page,
+      `[data-sonner-toast]:has-text("${title}") button`,
+    );
+    expect(buttons).toHaveLength(count);
+    expect.soft(tooSmall(buttons)).toEqual([]);
   }
-  const buttons = await measure(page, "[data-sonner-toast] button");
-  expect(buttons.length).toBeGreaterThanOrEqual(1);
-  expect(tooSmall(buttons)).toEqual([]);
 });
 
 test("toast description colour dark", async ({ page }) => {

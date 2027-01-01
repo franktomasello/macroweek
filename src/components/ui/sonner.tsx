@@ -36,7 +36,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
           fontFamily: "var(--font-geist-sans)",
         } as React.CSSProperties
       }
+      {...props}
+      // After the spread and merged: a caller's toastOptions, such as a longer
+      // duration, must not drop the button styles.
       toastOptions={{
+        ...props.toastOptions,
         // Sonner's stylesheet loads unlayered, so overrides need `!`. Its own
         // colours follow its light theme, not the tokens.
         classNames: {
@@ -46,9 +50,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
           description: "text-sm! text-muted-foreground!",
           actionButton:
             "h-11! rounded-lg! border! border-input! bg-background! px-4! text-base! font-semibold! text-foreground! hover:bg-muted! focus-visible:border-ring! focus-visible:ring-3! focus-visible:ring-ring/50!",
+          cancelButton:
+            "h-11! rounded-lg! bg-transparent! px-4! text-base! font-semibold! text-foreground! hover:bg-muted! focus-visible:ring-3! focus-visible:ring-ring/50!",
+          ...props.toastOptions?.classNames,
         },
       }}
-      {...props}
     />
   )
 }

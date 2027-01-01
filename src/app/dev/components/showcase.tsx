@@ -36,6 +36,9 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -60,6 +63,7 @@ import {
   InputGroupButton,
   InputGroupInput,
   InputGroupText,
+  InputGroupTextarea,
 } from "@/components/ui/input-group";
 import {
   Popover,
@@ -251,6 +255,34 @@ function SampleCalendar() {
   );
 }
 
+function SampleMonthPicker() {
+  return (
+    <Calendar
+      mode="single"
+      captionLayout="dropdown"
+      defaultMonth={new Date(2027, 0)}
+      startMonth={new Date(2026, 0)}
+      endMonth={new Date(2028, 11)}
+    />
+  );
+}
+
+// More than any phone can show at once.
+const LONG_LINES = Array.from(
+  { length: 40 },
+  (_, i) => `Sample line ${i + 1} of a long form.`,
+);
+
+function LongContent() {
+  return (
+    <div className="flex flex-col gap-2">
+      {LONG_LINES.map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+    </div>
+  );
+}
+
 function OverlayExamples() {
   return (
     <>
@@ -264,6 +296,13 @@ function OverlayExamples() {
               <DropdownMenuLabel>Cardio session</DropdownMenuLabel>
               <DropdownMenuItem>Edit session</DropdownMenuItem>
               <DropdownMenuItem>Copy session</DropdownMenuItem>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>Move to</DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  <DropdownMenuItem>Monday</DropdownMenuItem>
+                  <DropdownMenuItem>Friday</DropdownMenuItem>
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive">
@@ -279,6 +318,16 @@ function OverlayExamples() {
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0">
             <SampleCalendar />
+          </PopoverContent>
+        </Popover>
+      </Example>
+      <Example state="Popover with month and year dropdowns">
+        <Popover>
+          <PopoverTrigger render={<Button variant="outline" />}>
+            Open month picker
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0">
+            <SampleMonthPicker />
           </PopoverContent>
         </Popover>
       </Example>
@@ -330,6 +379,48 @@ function OverlayExamples() {
                 Cancel
               </SheetClose>
               <Button>Save notes</Button>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
+      </Example>
+      <Example state="Dialog, taller than the screen">
+        <Dialog>
+          <DialogTrigger render={<Button variant="outline" />}>
+            Open long dialog
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Long targets</DialogTitle>
+              <DialogDescription>Scrolls inside the dialog.</DialogDescription>
+            </DialogHeader>
+            <LongContent />
+            <DialogFooter>
+              <Button>Save long targets</Button>
+              <DialogClose render={<Button variant="outline" />}>
+                Cancel
+              </DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </Example>
+      <Example state="Sheet, taller than the screen">
+        <Sheet>
+          <SheetTrigger render={<Button variant="outline" />}>
+            Open long sheet
+          </SheetTrigger>
+          <SheetContent>
+            <SheetHeader>
+              <SheetTitle>Long notes</SheetTitle>
+              <SheetDescription>Scrolls inside the sheet.</SheetDescription>
+            </SheetHeader>
+            <div className="px-4">
+              <LongContent />
+            </div>
+            <SheetFooter>
+              <SheetClose render={<Button variant="outline" />}>
+                Cancel
+              </SheetClose>
+              <Button>Save long notes</Button>
             </SheetFooter>
           </SheetContent>
         </Sheet>
@@ -386,7 +477,8 @@ function MessageExamples() {
           <CircleAlertIcon />
           <AlertTitle>Your targets were not saved.</AlertTitle>
           <AlertDescription>
-            They are still on this screen. Check your connection, then try again.
+            They are still on this screen. Check your connection, then try
+            again.
           </AlertDescription>
           <Button variant="outline" className="col-start-2 mt-2 w-fit">
             Try again
@@ -437,6 +529,18 @@ function MessageExamples() {
             }
           >
             Show error
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() =>
+              toast("Copy last week?", {
+                duration: 10_000,
+                action: { label: "Copy", onClick: () => {} },
+                cancel: { label: "Skip", onClick: () => {} },
+              })
+            }
+          >
+            Show choice
           </Button>
           <Button
             variant="outline"
@@ -551,6 +655,13 @@ export function Showcase() {
             <Button variant="outline">Month</Button>
           </ButtonGroup>
         </Example>
+        <Example state="Button group, one-character labels">
+          <ButtonGroup>
+            <Button variant="outline">1</Button>
+            <Button variant="outline">2</Button>
+            <Button variant="outline">3</Button>
+          </ButtonGroup>
+        </Example>
       </Section>
 
       <Section title="Text fields">
@@ -647,6 +758,59 @@ export function Showcase() {
               <InputGroupInput id="group-button" defaultValue="Rowing" />
               <InputGroupAddon align="inline-end">
                 <InputGroupButton>Clear</InputGroupButton>
+              </InputGroupAddon>
+            </InputGroup>
+          </Field>
+        </Example>
+        <Example state="Input group, button disabled while empty">
+          <Field>
+            <FieldLabel htmlFor="group-empty">Meal label</FieldLabel>
+            <InputGroup>
+              <InputGroupInput id="group-empty" />
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton disabled>Clear</InputGroupButton>
+              </InputGroupAddon>
+            </InputGroup>
+          </Field>
+        </Example>
+        <Example state="Input group, disabled">
+          <Field data-disabled="true">
+            <FieldLabel htmlFor="group-disabled">Fiber</FieldLabel>
+            <InputGroup>
+              <InputGroupInput id="group-disabled" defaultValue="30" disabled />
+              <InputGroupAddon align="inline-end">
+                <InputGroupText>g</InputGroupText>
+              </InputGroupAddon>
+            </InputGroup>
+          </Field>
+        </Example>
+        <Example state="Input group with a line above or below">
+          <Field>
+            <FieldLabel htmlFor="group-above">Route</FieldLabel>
+            <InputGroup>
+              <InputGroupAddon align="block-start">
+                <InputGroupText>Optional</InputGroupText>
+              </InputGroupAddon>
+              <InputGroupInput id="group-above" />
+            </InputGroup>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="group-below">Distance</FieldLabel>
+            <InputGroup>
+              <InputGroupInput id="group-below" />
+              <InputGroupAddon align="block-end">
+                <InputGroupText>In kilometres</InputGroupText>
+              </InputGroupAddon>
+            </InputGroup>
+          </Field>
+        </Example>
+        <Example state="Textarea group">
+          <Field>
+            <FieldLabel htmlFor="group-textarea">Session note</FieldLabel>
+            <InputGroup>
+              <InputGroupTextarea id="group-textarea" />
+              <InputGroupAddon align="block-end">
+                <InputGroupText>Seen only by you</InputGroupText>
               </InputGroupAddon>
             </InputGroup>
           </Field>
@@ -806,7 +970,8 @@ export function Showcase() {
       <Section title="Messages">
         <MessageExamples />
       </Section>
-      <Toaster />
+      {/* A caller's options, which must not drop the button styles. */}
+      <Toaster toastOptions={{ duration: 8000 }} />
     </main>
   );
 }

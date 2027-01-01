@@ -21,7 +21,7 @@ const buttonVariants = cva(
         link: "text-foreground underline underline-offset-4",
       },
       size: {
-        default: "h-11 gap-1.5 px-4",
+        default: "h-11 min-w-11 gap-1.5 px-4",
         icon: "size-11 [&_svg:not([class*='size-'])]:size-5",
       },
     },
