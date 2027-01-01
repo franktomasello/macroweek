@@ -261,6 +261,7 @@ export async function runGates(root = ROOT) {
       runtime: process.version.slice(1),
     }),
     ...checkLockfile(read("package-lock.json") ?? ""),
+    ...checkGateNeeds(read(".github/workflows/ci.yml")),
   ];
   // A gate that looked at nothing would otherwise pass for ever.
   if (src.length === 0) violations.push("src/: scanned 0 files.");

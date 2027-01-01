@@ -238,5 +238,6 @@ describe("runner", () => {
     const { violations, scanned } = await runGates(root);
     expect(scanned).toBe(0);
     expect(violations.join("\n")).toContain("scanned 0 files");
+    expect(violations.join("\n")).toContain("ci.yml: missing or empty");
   });
 });
