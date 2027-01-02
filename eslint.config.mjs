@@ -11,8 +11,8 @@ import nextTs from "eslint-config-next/typescript";
 // rule "off" for a layer: that would also let the layer import admin.ts.
 // Matching is by import path, so relative paths count too. A relative ./admin or
 // ../admin counts as admin.ts, so the data layer may not have a file of its own
-// called admin. Dynamic import() is not covered by no-restricted-imports:
-// scripts/check-gates.mjs checks it with the same layers.
+// called admin. scripts/check-gates.mjs checks the same layers again, for what
+// this rule does not see: import(), odd paths and eslint-disable.
 const restrictImports = (...patterns) => ({
   "no-restricted-imports": ["error", { patterns }],
 });

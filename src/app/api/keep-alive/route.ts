@@ -34,7 +34,7 @@ export async function GET(req: Request) {
 
   // `ok: !error` is the designed contract, so a Supabase problem must be
   // CAPTURED, not thrown. createAdminClient() throws outright when
-  // NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SECRET_KEY are unset, which would make
+  // either of its environment variables is unset, which would make
   // this route 500 with no body and hide region/nodeVersion -- the two fields
   // the deploy step reads back.
   // Every realistic failure mode here presents as an identical ok:false --

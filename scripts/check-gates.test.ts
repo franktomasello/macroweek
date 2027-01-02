@@ -19,12 +19,14 @@ import { afterAll, describe, expect, it } from "vitest";
 
 import {
   checkAuthHelpers,
-  checkDynamicImports,
   checkEngines,
   checkGateNeeds,
+  checkImports,
   checkIsoSlice,
   checkLockfile,
+  checkSecretKey,
   checkWeekStartsOn,
+  checkWorkflows,
   runGates,
 } from "./check-gates.mjs";
 
@@ -76,28 +78,24 @@ describe("toISOString gate", () => {
   });
 });
 
-describe("dynamic Supabase import gate", () => {
+describe("import gate", () => {
   const client = 'await import("@supabase/supabase-js");';
   const admin = 'await import("@/lib/supabase/admin");';
   const route = "src/app/api/keep-alive/route.ts";
 
   it.each([client, admin])("reports %s in a src/app file", async (code) => {
-    expect(await checkDynamicImports(file("src/app/x.tsx", code))).toHaveLength(
-      1,
-    );
+    expect(await checkImports(file("src/app/x.tsx", code))).toHaveLength(1);
   });
 
   it("lets the data layer load a client", async () => {
-    expect(await checkDynamicImports(file("src/lib/db/x.ts", client))).toEqual(
-      [],
-    );
+    expect(await checkImports(file("src/lib/db/x.ts", client))).toEqual([]);
   });
 
   it.each([
     ["src/lib/x.js", client],
     ["src/lib/x.mts", admin],
   ])("reports a forbidden import() in %s", async (path, code) => {
-    expect(await checkDynamicImports(file(path, code))).toHaveLength(1);
+    expect(await checkImports(file(path, code))).toHaveLength(1);
   });
 
   it.each([
@@ -110,18 +108,16 @@ describe("dynamic Supabase import gate", () => {
     ["react-day-picker", route],
   ])("reports import(%j) in %s", async (specifier, path) => {
     expect(
-      await checkDynamicImports(file(path, `await import("${specifier}");`)),
+      await checkImports(file(path, `await import("${specifier}");`)),
     ).toHaveLength(1);
   });
 
   it("lets calendar.tsx load react-day-picker, and no Supabase module", async () => {
     const calendar = "src/components/ui/calendar.tsx";
     expect(
-      await checkDynamicImports(
-        file(calendar, 'await import("react-day-picker");'),
-      ),
+      await checkImports(file(calendar, 'await import("react-day-picker");')),
     ).toEqual([]);
-    expect(await checkDynamicImports(file(calendar, client))).toHaveLength(1);
+    expect(await checkImports(file(calendar, client))).toHaveLength(1);
   });
 
   // admin.ts has one importer (CLAUDE.md), and the ESLint rule says the same.
@@ -131,12 +127,94 @@ describe("dynamic Supabase import gate", () => {
     ["src/lib/supabase/a/b.ts", 'await import("../admin");'],
     ["src/lib/supabase/a/b/c.ts", 'await import("../../admin.js");'],
   ])("reports admin.ts loaded from %s", async (path, code) => {
-    expect(await checkDynamicImports(file(path, code))).toHaveLength(1);
+    expect(await checkImports(file(path, code))).toHaveLength(1);
   });
 
   it("lets the keep-alive route load the admin module only", async () => {
-    expect(await checkDynamicImports(file(route, admin))).toEqual([]);
-    expect(await checkDynamicImports(file(route, client))).toHaveLength(1);
+    expect(await checkImports(file(route, admin))).toEqual([]);
+    expect(await checkImports(file(route, client))).toHaveLength(1);
+  });
+});
+
+describe("import gate, ways around the ESLint rule", () => {
+  const lib = "src/lib/db/x.ts";
+  it.each([
+    ["a path with /./", lib, 'import * as a from "@/lib/supabase/./admin";'],
+    ["a path with //", lib, 'import * as a from "@/lib/supabase//admin";'],
+    ["a detour", lib, 'import * as a from "@/app/../lib/supabase/admin";'],
+    ["a re-export", lib, 'export * from "../supabase/admin";'],
+    [
+      "eslint-disable",
+      "src/app/x.ts",
+      '// eslint-disable-next-line\nimport * as a from "@/lib/supabase/admin";',
+    ],
+    ["a computed import()", "src/app/x.ts", 'import("@/lib/supa" + rest);'],
+    ["a file outside src/", lib, 'import * as a from "../../../lib/x";'],
+    ["a file outside src/, by alias", lib, 'import * as a from "@/../lib/x";'],
+  ])("reports %s", async (_name, path, code) => {
+    expect(await checkImports(file(path, code))).toHaveLength(1);
+  });
+
+  it.each([
+    ["src/app/layout.tsx", 'import "./globals.css";'],
+    ["src/app/x.tsx", 'import { a } from "@/lib/db/../domain/week";'],
+    ["src/lib/db/x.ts", 'import { a } from "@/lib/supabase/server";'],
+    ["src/app/x.tsx", "export { a };"],
+  ])("accepts, in %s, %s", async (path, code) => {
+    expect(await checkImports(file(path, code))).toEqual([]);
+  });
+});
+
+describe("secret key gate", () => {
+  const good = {
+    path: "src/lib/supabase/admin.ts",
+    text: 'import "server-only";\nconst k = process.env.SUPABASE_SECRET_KEY;\n',
+  };
+
+  it("accepts the key in admin.ts", () => {
+    expect(checkSecretKey([good])).toEqual([]);
+  });
+
+  it.each(["src/lib/db/x.ts", "next.config.ts"])(
+    "reports the key in %s",
+    (path) => {
+      const text = "createClient(url, process.env.SUPABASE_SECRET_KEY);";
+      const found = checkSecretKey([good, { path, text }]);
+      expect(found).toHaveLength(1);
+      expect(found[0]).toContain(path);
+    },
+  );
+
+  it("reports admin.ts without server-only, or missing", () => {
+    const text = good.text.split("\n").slice(1).join("\n");
+    expect(checkSecretKey([{ ...good, text }])).toHaveLength(1);
+    expect(checkSecretKey([])).toHaveLength(1);
+  });
+});
+
+describe("workflow gate", () => {
+  const sha = "0123456789abcdef0123456789abcdef01234567";
+  const good = `on:\n  push:\npermissions: {}\njobs:\n  a:\n    steps:\n      - uses: actions/checkout@${sha} # v7\n`;
+  const check = (text: string) => checkWorkflows(file("a.yml", text));
+
+  it("accepts a pinned, read-only workflow", () => {
+    expect(check(good)).toEqual([]);
+  });
+
+  it.each([
+    ["an action pinned to a tag", good.replace(sha, "v7")],
+    ["no permissions", good.replace("permissions: {}\n", "")],
+    ["a write permission", good.replace("{}", "\n  contents: write")],
+    ["write-all", good.replace("{}", "write-all")],
+    ["pull_request_target", good.replace("push", "pull_request_target")],
+    ["workflow_run", good.replace("push", "workflow_run")],
+  ])("reports %s", (_name, text) => {
+    expect(text).not.toBe(good);
+    expect(check(text)).toHaveLength(1);
+  });
+
+  it("reports an empty folder", () => {
+    expect(checkWorkflows([])).toHaveLength(1);
   });
 });
 

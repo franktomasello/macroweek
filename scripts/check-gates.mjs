@@ -9,8 +9,8 @@
 //
 // Only node: built-ins are imported at the top. CI runs --only=lockfile before
 // npm ci, when node_modules does not exist yet.
-import { readdirSync, readFileSync, realpathSync } from "node:fs";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const substringGate = (needle, why) => (files) =>
@@ -31,6 +31,23 @@ export const checkAuthHelpers = substringGate(
   "@supabase/auth-helpers",
   "The auth-helpers packages are deprecated; do not add them.",
 );
+
+const ADMIN_FILE = "src/lib/supabase/admin.ts";
+
+// A data-layer file may import the Supabase package, so it could build its own
+// RLS-bypassing client from the secret key and look like any other. Without
+// server-only, a client component could pull admin.ts into the browser bundle.
+export function checkSecretKey(files) {
+  const violations = substringGate(
+    "SUPABASE_SECRET_KEY",
+    `Only ${ADMIN_FILE} may read it.`,
+  )(files.filter(({ path }) => path !== ADMIN_FILE));
+  const admin = files.find(({ path }) => path === ADMIN_FILE);
+  if (!admin?.text.startsWith('import "server-only";\n')) {
+    violations.push(`${ADMIN_FILE}: line 1 must be import "server-only";`);
+  }
+  return violations;
+}
 
 const CODE_FILE = /\.[cm]?[jt]sx?$/;
 
@@ -92,8 +109,9 @@ export const checkIsoSlice = (files) =>
     report(node, `${source}() cut into a day is a UTC date. Use IsoDate.`);
   });
 
-// The same layers as eslint.config.mjs, for import(), which
-// no-restricted-imports does not see. Change the two together.
+// The same layers as eslint.config.mjs. Change the two together. This one also
+// sees import(), follows a path to where it ends up, and has no
+// eslint-disable comment.
 //
 // A relative ./admin or ../admin counts as admin.ts, so the data layer may not
 // have a file of its own called admin.
@@ -115,21 +133,47 @@ function forbiddenImport(path, specifier) {
   return SUPABASE_MODULE.test(specifier);
 }
 
-export const checkDynamicImports = (files) =>
+// Where a path of our own ends up, so that /./, // and a detour change nothing.
+// A package name comes back as undefined.
+function ownPath(path, specifier) {
+  if (specifier.startsWith("@/")) {
+    return posix.normalize(`src/${specifier.slice(2)}`);
+  }
+  if (/^\.\.?(\/|$)/.test(specifier)) {
+    return posix.join(posix.dirname(path), specifier);
+  }
+}
+
+export const checkImports = (files) =>
   walk(files, (ts, node, path, report) => {
-    if (
-      !ts.isCallExpression(node) ||
-      node.expression.kind !== ts.SyntaxKind.ImportKeyword
+    let target;
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+      target = node.moduleSpecifier;
+      if (!target) return;
+    } else if (
+      ts.isCallExpression(node) &&
+      node.expression.kind === ts.SyntaxKind.ImportKeyword
     ) {
+      target = node.arguments[0];
+    } else {
       return;
     }
-    const [argument] = node.arguments;
-    if (!argument || !ts.isStringLiteralLike(argument)) return;
-    if (!forbiddenImport(path, argument.text)) return;
-    report(
-      node,
-      `import("${argument.text}") is not allowed here: it crosses the data-layer boundary or brings a Sunday week (CLAUDE.md, Architecture and Dates).`,
-    );
+    if (!target || !ts.isStringLiteralLike(target)) {
+      report(node, "import() needs a plain string, or nothing can check it.");
+      return;
+    }
+    const own = ownPath(path, target.text);
+    if (own !== undefined && !own.startsWith("src/")) {
+      report(node, `"${target.text}" leaves src/, where no gate looks.`);
+    } else if (
+      forbiddenImport(path, target.text) ||
+      forbiddenImport(path, own ?? target.text)
+    ) {
+      report(
+        node,
+        `importing "${target.text}" is not allowed here: it crosses the data-layer boundary or brings a Sunday week (CLAUDE.md, Architecture and Dates).`,
+      );
+    }
   });
 
 const FLOOR_MINOR = 15;
@@ -260,6 +304,27 @@ export function checkGateNeeds(ciText) {
   return violations;
 }
 
+// The repo is public. A moved tag would run someone else's code, a writable
+// token could push to main, and these two triggers run with secrets on work
+// that came from a fork.
+export function checkWorkflows(files) {
+  if (files.length === 0) return ["no workflow files were found."];
+  return files.flatMap(({ path, text }) => {
+    const code = text.replace(/^\s*#.*$/gm, "");
+    const problems = [...code.matchAll(/\buses:\s*(\S*)/g)]
+      .filter(([, action]) => !/^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/.test(action))
+      .map(([, action]) => `"${action}" is not pinned to a full commit sha.`);
+    if (!/^permissions:/m.test(code))
+      problems.push("no top-level permissions.");
+    if (/:\s*["']?write/.test(code))
+      problems.push("grants a write permission.");
+    if (/\b(pull_request_target|workflow_run)\b/.test(code)) {
+      problems.push("uses a trigger that gives secrets to outside code.");
+    }
+    return problems.map((problem) => `${path}: ${problem}`);
+  });
+}
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 // A file that cannot be read becomes undefined, which each gate rejects.
@@ -271,8 +336,10 @@ function readOptional(path) {
   }
 }
 
-function sourceFiles(root) {
-  return readdirSync(join(root, "src"), {
+// A folder that is not there is empty, which the gates that need it reject.
+function filesUnder(root, folder) {
+  if (!existsSync(join(root, folder))) return [];
+  return readdirSync(join(root, folder), {
     recursive: true,
     withFileTypes: true,
   })
@@ -288,7 +355,8 @@ function sourceFiles(root) {
 
 export async function runGates(root = ROOT) {
   const read = (path) => readOptional(join(root, path));
-  const src = sourceFiles(root);
+  const src = filesUnder(root, "src");
+  const config = { path: "next.config.ts", text: read("next.config.ts") ?? "" };
   const manifests = ["package.json", "package-lock.json"].map((path) => ({
     path,
     text: read(path) ?? "",
@@ -296,7 +364,8 @@ export async function runGates(root = ROOT) {
   const violations = [
     ...checkWeekStartsOn(src),
     ...(await checkIsoSlice(src)),
-    ...(await checkDynamicImports(src)),
+    ...(await checkImports(src)),
+    ...checkSecretKey([...src, config]),
     ...checkAuthHelpers([...src, ...manifests]),
     ...checkEngines({
       enginesNode: JSON.parse(read("package.json") ?? "{}").engines?.node,
@@ -305,6 +374,7 @@ export async function runGates(root = ROOT) {
     }),
     ...checkLockfile(read("package-lock.json") ?? ""),
     ...checkGateNeeds(read(".github/workflows/ci.yml")),
+    ...checkWorkflows(filesUnder(root, ".github/workflows")),
   ];
   // A gate that looked at nothing would otherwise pass for ever.
   if (src.length === 0) violations.push("src/: scanned 0 files.");
