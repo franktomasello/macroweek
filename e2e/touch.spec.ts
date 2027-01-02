@@ -392,6 +392,83 @@ for (const { name, slot, controls } of OVERLAYS) {
   });
 }
 
+// No browser here has an on-screen keyboard. This does what iOS Safari does when
+// one opens: the visual viewport gets shorter and the page keeps its size.
+const addKeyboard = (page: Page, keyboard: number) =>
+  page.evaluate((height) => {
+    const view = window.visualViewport!;
+    const typing = () => document.activeElement instanceof HTMLInputElement;
+    Object.defineProperty(view, "height", {
+      get: () => window.innerHeight - (typing() ? height : 0),
+    });
+    for (const type of ["focusin", "focusout"]) {
+      document.addEventListener(type, () =>
+        setTimeout(() => view.dispatchEvent(new Event("resize"))),
+      );
+    }
+  }, keyboard);
+
+// Lowest edge of an element, or Infinity while anything covers or clips it.
+const uncoveredBottom = (target: Locator) =>
+  target.evaluate((el) => {
+    const { left, width, top, bottom } = el.getBoundingClientRect();
+    const seen = [top + 2, bottom - 2].every((y) =>
+      el.contains(document.elementFromPoint(left + width / 2, y)),
+    );
+    return seen ? bottom : Infinity;
+  });
+
+test("drawer stays above the keyboard", async ({ page }) => {
+  for (const [screen, keyboard] of [
+    [{ width: 393, height: 659 }, 340],
+    [{ width: 375, height: 553 }, 260],
+  ] as const) {
+    await page.setViewportSize(screen);
+    await open(page);
+    await addKeyboard(page, keyboard);
+    const popup = await openOverlay(page, "drawer", "drawer-popup");
+    const limit = screen.height - keyboard;
+    for (const label of ["Label", "Calories burned", "Label"]) {
+      const field = popup.getByLabel(label, { exact: true });
+      await field.click();
+      await expect(field).toBeFocused();
+      const at = `${label} at ${screen.width}x${screen.height}`;
+      await expect
+        .poll(() => uncoveredBottom(field), at)
+        .toBeLessThanOrEqual(limit);
+      const save = popup.getByRole("button", { name: "Add session" });
+      expect(await uncoveredBottom(save), `save, ${at}`).toBeLessThanOrEqual(
+        limit,
+      );
+      await expectOnScreen(popup, screen, at);
+    }
+    // Back down once the keyboard has gone.
+    await popup.getByText("Log cardio").click();
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+    await expect(popup).toHaveCSS("padding-bottom", "0px");
+    await closeOverlay(page, popup);
+  }
+});
+
+test("drawer closes on a swipe down", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "only Chromium can send a real swipe");
+  await open(page);
+  const popup = await openOverlay(page, "drawer", "drawer-popup");
+  const box = (await popup.boundingBox())!;
+  const client = await page.context().newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", y?: number) =>
+    client.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: y === undefined ? [] : [{ x: box.x + box.width / 2, y }],
+    });
+  await touch("touchStart", box.y + 20);
+  for (let step = 1; step <= 12; step++) {
+    await touch("touchMove", box.y + 20 + step * 20);
+  }
+  await touch("touchEnd");
+  await expect(popup).toBeHidden();
+});
+
 const openCalendar = (page: Page, block?: ScrollLogicalPosition) =>
   openOverlay(page, "calendar", "popover-content", block);
 
