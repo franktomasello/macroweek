@@ -41,6 +41,7 @@ Live at https://macroweek-mu.vercel.app, region `iad1`. Each plan has a SUMMARY 
   When that happens the keep-alive cron fails and the database can be paused. Only the user can fix it:
   copy the `sb_secret_…` key from the Supabase dashboard into `.env.local` and the Vercel project, then
   redeploy. The API returns that key masked, so it cannot be fetched from here (01-04-SUMMARY, item 3).
+  **Put off by the user on 2027-01-01. Raise it again before Phase 4. It does not block Phase 2 or 3.**
 
 **Environment constraints for any future executor (not in any plan):**
 
