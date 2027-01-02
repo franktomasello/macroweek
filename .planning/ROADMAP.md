@@ -132,7 +132,7 @@ Notes: `next-themes` with **`attribute="class"`** is load-bearing, not cosmetic 
 **Plans**: TBD
 **UI hint**: yes
 
-Notes: **Research flag — `--research-phase 3`.** The redirect allow-list across localhost/preview/production, `getClaims()` vs `getUser()`, the Next 16 `proxy.ts` shape with `setAll(cookiesToSet, headers)`, and the Google Console vs. Supabase allow-list split are each easy to get subtly wrong in environment-specific ways. **Ordering trap:** sign in once with your own Google account *before* disabling signups, or you lock yourself out. No magic link (D-G). `profiles.timezone` is seeded here from the client's `Intl.DateTimeFormat().resolvedOptions().timeZone`; making it editable is Phase 4.
+Notes: **Research flag — `--research-phase 3`.** The redirect allow-list across localhost/preview/production, `getClaims()` vs `getUser()`, the Next 16 `proxy.ts` shape with `setAll(cookiesToSet, headers)`, and the Google Console vs. Supabase allow-list split are each easy to get subtly wrong in environment-specific ways. **Ordering trap:** sign in once with your own Google account *before* disabling signups, or you lock yourself out. No magic link (D-G). `profiles.timezone` is seeded here from the client's `Intl.DateTimeFormat().resolvedOptions().timeZone`; making it editable is Phase 4. The test page `/dev/components` moves behind sign-in here (T-2-13).
 
 ### Phase 4: Week shell and targets
 

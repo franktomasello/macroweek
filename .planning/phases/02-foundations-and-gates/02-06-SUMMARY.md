@@ -47,7 +47,7 @@ completed: 2027-01-01
 
 # Phase 2 Plan 06: Overlays, calendar and messages Summary
 
-**Every installed control and message state is now on the live page `/dev/components`: the pop-ups and toasts have controls of at least 44px, and the calendar starts on Monday with an inverted selected day.**
+**Every control and message state the next phases need is now on the live page `/dev/components` (not the checkbox and radio menu items, which are 44px by class but not measured): the pop-ups and toasts have controls of at least 44px, and the calendar starts on Monday with an inverted selected day.**
 
 ## Performance
 

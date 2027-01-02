@@ -1,9 +1,9 @@
 ---
 phase: 2
 slug: foundations-and-gates
-status: draft
+status: partial
 nyquist_compliant: true
-wave_0_complete: false
+wave_0_complete: true
 created: 2027-01-01
 ---
 
@@ -47,14 +47,14 @@ authoritative run unless it is started.
 
 | # | Requirement | Behaviour | Type | Command | Exists |
 |---|-------------|-----------|------|---------|--------|
-| 1 | APP-02 | Dark before hydration, and an OS flip without a reload | e2e | `npx playwright test e2e/theme.spec.ts` | ❌ W0 |
-| 2 | — | Same Monday in three time zones at 00:30 and 23:30 | unit | `npm test` | ❌ W0 |
-| 2 | — | A `Date` where an `IsoDate` is expected is rejected | typecheck | `npm run typecheck` | ❌ W0 |
-| 3 | — | RLS and grants, asserted as each runtime role | pgTAP | `npx supabase test db` | ❌ W0 |
+| 1 | APP-02 | Dark before hydration, and an OS flip without a reload | e2e | `npx playwright test e2e/theme.spec.ts` | ✅ |
+| 2 | — | Same Monday in three time zones at 00:30 and 23:30 | unit | `npm test` | ✅ |
+| 2 | — | A `Date` where an `IsoDate` is expected is rejected | typecheck | `npm run typecheck` | ✅ |
+| 3 | — | RLS and grants, asserted as each runtime role | pgTAP | `npx supabase test db` | ✅ |
 | 3 | — | Broken policy turns CI red, revert turns it green | one-off proof | proof branch, two run URLs | n/a |
-| 4 | — | 44px and 48px sizes, overlays, 16px fields, no sideways scroll, `noindex` | e2e | `npx playwright test e2e/touch.spec.ts e2e/pages.spec.ts` | ❌ W0 |
-| 5 | — | Each static gate fails on a bad fixture | unit | `npm test` | ❌ W0 |
-| 5 | — | Each static gate passes on the repo | static | `node scripts/check-gates.mjs && npm run lint` | ❌ W0 |
+| 4 | — | 44px and 48px sizes, overlays, 16px fields, no sideways scroll, `noindex` | e2e | `npx playwright test e2e/touch.spec.ts e2e/pages.spec.ts` | ✅ |
+| 5 | — | Each static gate fails on a bad fixture | unit | `npm test` | ✅ |
+| 5 | — | Each static gate passes on the repo | static | `node scripts/check-gates.mjs && npm run lint` | ✅ |
 | D-12 | — | A failed check does not reach the production URL | one-off proof | failing commit with a visible marker, then revert | n/a |
 
 ---
@@ -65,26 +65,26 @@ authoritative run unless it is started.
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 02-01-T1 | 02-01 | 1 | crit 5 | T-2-04 | Each gate fails closed | unit | `node scripts/check-gates.mjs && npm test` | ❌ W0 | ⬜ |
-| 02-01-T2 | 02-01 | 1 | D-12 | T-2-01, T-2-02, T-2-03 | Pinned actions, read-only token, gate red on failure or skip, every job in `gate.needs` | CI | CI run of the pushed commit green, `proof/ci-red` concluded failure, served sha = pushed sha | ❌ W0 | ⬜ |
-| 02-02-T1 | 02-02 | 2 | crit 2 | T-2-05, T-2-06 | Strict date parsing, zone proven | unit | `npm test` | ❌ W0 | ⬜ |
-| 02-02-T2 | 02-02 | 2 | crit 2 | T-2-06 | Date and string rejected | typecheck + CI | `npm run typecheck`, then the CI run of the pushed commit | ❌ W0 | ⬜ |
-| 02-03-T1 | 02-03 | 2 | crit 3 | T-2-07, T-2-08 | Per-role grants and RLS, no live contact | pgTAP (CI) | `db` job of the pushed commit on `main`; `ci/db` deleted | ❌ W0 | ⬜ |
-| 02-03-T2 | 02-03 | 2 | crit 3 | T-2-09 | Fixture policy and real table both red, off main | one-off proof | `gh run list --branch proof/broken-policy` shows a failure then a success; branch gone; `git log` on `supabase/` clean | n/a | ⬜ |
-| 02-04-T1 | 02-04 | 3 | — | T-2-SC | Packages approved before install | manual + guard | user's reply; `git diff --quiet HEAD -- package.json package-lock.json` shows nothing installed first | n/a | ⬜ |
-| 02-04-T2 | 02-04 | 3 | — | T-2-SC, T-2-10 | Approved packages only, clean lockfile | static + build | gates, lint, typecheck, test, build, lockfile grep | ✅ after 02-01 | ⬜ |
-| 02-04-T3 | 02-04 | 3 | APP-02 | — | Theme tokens and provider in place, no JS theme reads | static + build | gates, lint, typecheck, test, build, greps on `src/` | ✅ after 02-01 | ⬜ |
-| 02-04-T4 | 02-04 | 3 | APP-02 | T-2-11, T-2-12 | Dark before hydration, flip without reload | e2e | `npm run test:e2e -- --project=chromium`, then the `e2e` job of the pushed commit and the served page | ❌ W0 | ⬜ |
-| 02-05-T1 | 02-05 | 4 | crit 4 | T-2-13 | 44/48px buttons, noindex and nofollow, no card ring | e2e + typecheck | `npm run test:e2e && npm run typecheck`, card grep | ❌ W0 | ⬜ |
-| 02-05-T2 | 02-05 | 4 | crit 4 | T-2-13 | 48px fields, 16px text, linked errors | e2e | named tests exist, `npm run test:e2e`, input greps | ✅ after T1 | ⬜ |
-| 02-05-T3 | 02-05 | 4 | crit 4 | T-2-13 | Choice sizes, selected = foreground | e2e + CI | named tests exist, `npm run test:e2e`, primary grep, then the CI run of the pushed commit | ✅ after T1 | ⬜ |
-| 02-06-T1 | 02-06 | 5 | crit 4 | T-2-14 | Menu, dialog, sheet, drawer sizes and fit | e2e | named tests exist, `npm run test:e2e`, backdrop grep | ✅ after 02-05 | ⬜ |
-| 02-06-T2 | 02-06 | 5 | crit 4 | T-2-14 | Calendar sizes and fit, Monday first | e2e | named tests exist, `npm run test:e2e`, `ISOWeek` grep | ✅ after 02-05 | ⬜ |
-| 02-06-T3 | 02-06 | 5 | crit 4 | T-2-14 | Toast size; colour and text-size rules; screenshots reviewed | e2e + static + visual review | named tests exist, `npm run test:e2e`, sweep greps, CI run and served page of the pushed commit | ✅ after 02-05 | ⬜ |
-| 02-07-T1 | 02-07 | 6 | D-12 | T-2-17 | Rollback trap documented | static | `grep` on CLAUDE.md | ✅ | ⬜ |
-| 02-07-T2 | 02-07 | 6 | D-12 | T-2-16 | User consent before setting change and push | manual + guard | user's reply; no marker file, text or commit exists yet | n/a | ⬜ |
-| 02-07-T3 | 02-07 | 6 | D-12 | T-2-15, T-2-16, T-2-18 | Failing commit held, revert released | one-off proof | proof run failed, revert run passed, served sha = revert or later, page fetched and marker absent | n/a | ⬜ |
-| 02-08-T1 | 02-08 | 6 | APP-02 | T-2-19 | Live site is current | smoke | served sha = origin/main, then `curl -sf` of both pages | ✅ after 02-06 | ⬜ |
+| 02-01-T1 | 02-01 | 1 | crit 5 | T-2-04 | Each gate fails closed | unit | `node scripts/check-gates.mjs && npm test` | ✅ | ✅ |
+| 02-01-T2 | 02-01 | 1 | D-12 | T-2-01, T-2-02, T-2-03 | Pinned actions, read-only token, gate red on failure or skip, every job in `gate.needs` | CI | CI run of the pushed commit green, `proof/ci-red` concluded failure, served sha = pushed sha | ✅ | ✅ |
+| 02-02-T1 | 02-02 | 2 | crit 2 | T-2-05, T-2-06 | Strict date parsing, zone proven | unit | `npm test` | ✅ | ✅ |
+| 02-02-T2 | 02-02 | 2 | crit 2 | T-2-06 | Date and string rejected | typecheck + CI | `npm run typecheck`, then the CI run of the pushed commit | ✅ | ✅ |
+| 02-03-T1 | 02-03 | 2 | crit 3 | T-2-07, T-2-08 | Per-role grants and RLS, no live contact | pgTAP (CI) | `db` job of the pushed commit on `main`; `ci/db` deleted | ✅ | ✅ |
+| 02-03-T2 | 02-03 | 2 | crit 3 | T-2-09 | Fixture policy and real table both red, off main | one-off proof | `gh run list --branch proof/broken-policy` shows a failure then a success; branch gone; `git log` on `supabase/` clean | n/a | ✅ |
+| 02-04-T1 | 02-04 | 3 | — | T-2-SC | Packages approved before install | manual + guard | user's reply; `git diff --quiet HEAD -- package.json package-lock.json` shows nothing installed first | n/a | ✅ |
+| 02-04-T2 | 02-04 | 3 | — | T-2-SC, T-2-10 | Approved packages only, clean lockfile | static + build | gates, lint, typecheck, test, build, lockfile grep | ✅ after 02-01 | ✅ |
+| 02-04-T3 | 02-04 | 3 | APP-02 | — | Theme tokens and provider in place, no JS theme reads | static + build | gates, lint, typecheck, test, build, greps on `src/` | ✅ after 02-01 | ✅ |
+| 02-04-T4 | 02-04 | 3 | APP-02 | T-2-11, T-2-12 | Dark before hydration, flip without reload | e2e | `npm run test:e2e -- --project=chromium`, then the `e2e` job of the pushed commit and the served page | ✅ | ✅ |
+| 02-05-T1 | 02-05 | 4 | crit 4 | T-2-13 | 44/48px buttons, noindex and nofollow, no card ring | e2e + typecheck | `npm run test:e2e && npm run typecheck`, card grep | ✅ | ✅ |
+| 02-05-T2 | 02-05 | 4 | crit 4 | T-2-13 | 48px fields, 16px text, linked errors | e2e | named tests exist, `npm run test:e2e`, input greps | ✅ after T1 | ✅ |
+| 02-05-T3 | 02-05 | 4 | crit 4 | T-2-13 | Choice sizes, selected = foreground | e2e + CI | named tests exist, `npm run test:e2e`, primary grep, then the CI run of the pushed commit | ✅ after T1 | ✅ |
+| 02-06-T1 | 02-06 | 5 | crit 4 | T-2-14 | Menu, dialog, sheet, drawer sizes and fit | e2e | named tests exist, `npm run test:e2e`, backdrop grep | ✅ after 02-05 | ✅ |
+| 02-06-T2 | 02-06 | 5 | crit 4 | T-2-14 | Calendar sizes and fit, Monday first | e2e | named tests exist, `npm run test:e2e`, `ISOWeek` grep | ✅ after 02-05 | ✅ |
+| 02-06-T3 | 02-06 | 5 | crit 4 | T-2-14 | Toast size; colour and text-size rules; screenshots reviewed | e2e + static + visual review | named tests exist, `npm run test:e2e`, sweep greps, CI run and served page of the pushed commit | ✅ after 02-05 | ✅ |
+| 02-07-T1 | 02-07 | 6 | D-12 | T-2-17 | Rollback trap documented | static | `grep` on CLAUDE.md | ✅ | ✅ |
+| 02-07-T2 | 02-07 | 6 | D-12 | T-2-16 | User consent before setting change and push | manual + guard | user's reply; no marker file, text or commit exists yet | n/a | ✅ |
+| 02-07-T3 | 02-07 | 6 | D-12 | T-2-15, T-2-16, T-2-18 | Failing commit held, revert released | one-off proof | proof run failed, revert run passed, served sha = revert or later, page fetched and marker absent | n/a | ✅ |
+| 02-08-T1 | 02-08 | 6 | APP-02 | T-2-19 | Live site is current | smoke | served sha = origin/main, then `curl -sf` of both pages | ✅ after 02-06 | ✅ |
 | 02-08-T2 | 02-08 | 6 | APP-02, crit 4 | T-2-19 | No flash, no zoom, thumb use | manual + guard | user's answers; `grep` for five recorded results in the summary | n/a | ⬜ |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
@@ -93,12 +93,12 @@ authoritative run unless it is started.
 
 ## Wave 0 Requirements
 
-- [ ] `vitest.config.ts` — set `include` so Vitest ignores `e2e/`; drop `--passWithNoTests` once real tests exist
-- [ ] `playwright.config.ts` and `e2e/` — drop `--pass-with-no-tests` once the first spec exists
-- [ ] `scripts/check-gates.mjs` and its test (no new package)
-- [ ] `supabase/config.jsonc` and `supabase/tests/database/`
-- [ ] `.github/workflows/ci.yml` with the `gate` job
-- [ ] Local WebKit build for Playwright 1.66.1 (`npx playwright install webkit`)
+- [x] `vitest.config.ts` — set `include` so Vitest ignores `e2e/`; drop `--passWithNoTests` once real tests exist
+- [x] `playwright.config.ts` and `e2e/` — drop `--pass-with-no-tests` once the first spec exists
+- [x] `scripts/check-gates.mjs` and its test (no new package)
+- [x] `supabase/config.jsonc` and `supabase/tests/database/`
+- [x] `.github/workflows/ci.yml` with the `gate` job
+- [x] Local WebKit build for Playwright 1.66.1 (`npx playwright install webkit`)
 
 ---
 
@@ -137,4 +137,4 @@ authoritative run unless it is started.
 - [x] No watch-mode flags
 - [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** pending. Only 02-08-T2, the iPhone checks, is open.

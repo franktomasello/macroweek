@@ -31,7 +31,7 @@ result: [pending]
 ### 3. Calendar
 expected: weeks start on Monday; days are easy to hit
 evidence: Mo to Su, every day 44px. **Found and fixed:** with Safari's toolbars showing, the last week
-hung 53px below the screen (`7ed3996`).
+hung 53px below the screen (`7ed3996`). Repeated on the live site after the fix: all of it is on screen.
 missing: a real thumb
 result: [pending]
 

@@ -108,6 +108,7 @@ Recent decisions affecting current work:
 - [Phase 02-04]: The font-heading token maps to Geist like font-sans, so library titles stay Geist
 - [Phase 02-05]: The tabs line variant is removed, because its selected state cannot be inverted
 - [Phase 02-06]: The drawer swipe handle is on by default, and the outline button sets its own text colour
+- [Phase 02]: Security audit 20 of 20 closed; `security definer` functions belong outside the `public` schema, and CI fails on one that is not
 - [Phase 02-07]: Releases are held by a Vercel Deployment Check on `gate`; no deploy token exists in GitHub
 
 ### Pending Todos

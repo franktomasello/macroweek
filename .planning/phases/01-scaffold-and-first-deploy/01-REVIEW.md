@@ -91,9 +91,9 @@ the public repo." That control is ineffective. The lockfile, which **is** commit
 ```
 $ grep -c '"resolved":'              package-lock.json   # 568
 $ grep -c 'registry.npmjs.org'       package-lock.json   #   0
-$ grep -c 'visualstudio.com'         package-lock.json   # 568
+$ grep -c "$MIRROR_DOMAIN"         package-lock.json   # 568
 $ git show HEAD:package-lock.json | grep -o '"resolved": "https\?://[^/]*' | sort -u
-"resolved": "https://ms-feed-25.pkgs.visualstudio.com
+"resolved": "https://[mirror host removed 2027-01-01]
 $ gh repo view franktomasello/macroweek --json visibility
 {"visibility":"PUBLIC"}
 ```
