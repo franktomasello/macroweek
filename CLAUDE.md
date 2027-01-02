@@ -159,7 +159,7 @@ comments**. It must not reach user-facing copy. Also banned from UI copy: streak
 ## Releases
 
 - A push to `main` builds on Vercel. The Deployment Check on the CI job `gate` decides whether
-  that build gets the live address (to be switched on). Until then, a red `main` still goes live.
+  that build gets the live address. It is on, and was shown to hold a failing commit on 2027-01-01.
 - **Normal rollback:** `git revert` and push. It goes through the same gate.
 - **Emergency rollback:** Instant Rollback in Vercel. On the Hobby plan it reaches only the
   previous deployment. **WARNING: it also turns off automatic assignment of the live address**, so
