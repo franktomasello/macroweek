@@ -31,6 +31,10 @@ function PopoverContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
+        // The default, flip, leaves a calendar hanging off a phone screen when
+        // it fits neither below nor above its button. Covering the button is
+        // better than hiding the last week.
+        collisionAvoidance={{ side: "shift", align: "shift" }}
         className="isolate z-50"
       >
         <PopoverPrimitive.Popup

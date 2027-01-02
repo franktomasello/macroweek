@@ -319,9 +319,14 @@ const OVERLAYS = [
   { name: "drawer", slot: "drawer-popup", controls: 4 },
 ];
 
-async function openOverlay(page: Page, name: string, slot: string) {
+async function openOverlay(
+  page: Page,
+  name: string,
+  slot: string,
+  block: ScrollLogicalPosition = "center",
+) {
   const trigger = page.getByRole("button", { name: `Open ${name}` });
-  await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await trigger.evaluate((el, at) => el.scrollIntoView({ block: at }), block);
   await trigger.click();
   const popup = page.locator(`[data-slot=${slot}]`);
   await expect(popup).toBeVisible();
@@ -336,16 +341,34 @@ async function closeOverlay(page: Page, popup: Locator) {
   await expect(popup).toBeHidden();
 }
 
-// An overlay is fixed, so a too-wide one never makes the page scroll. Its own
-// box is measured instead.
-async function expectOnScreen(popup: Locator, width: number) {
+// The short ones are what Safari leaves between its toolbars, on a current
+// iPhone and on an iPhone SE.
+const FULL = { width: 390, height: 844 };
+const SCREENS = [
+  FULL,
+  { width: 360, height: 844 },
+  { width: 393, height: 659 },
+  { width: 375, height: 553 },
+];
+
+// An overlay is fixed, so one that is too large never makes the page scroll. Its
+// own box is measured instead.
+async function expectOnScreen(
+  popup: Locator,
+  { width, height }: typeof FULL,
+  where = "",
+) {
   const box = await popup.evaluate((el) => {
-    const { left, right } = el.getBoundingClientRect();
-    return { left, right, overflow: el.scrollWidth - el.clientWidth };
+    const { left, right, top, bottom } = el.getBoundingClientRect();
+    const overflow = el.scrollWidth - el.clientWidth;
+    return { left, right, top, bottom, overflow };
   });
-  expect(box.left, `left edge at ${width}px`).toBeGreaterThanOrEqual(0);
-  expect(box.right, `right edge at ${width}px`).toBeLessThanOrEqual(width);
-  expect(box.overflow, `overflow at ${width}px`).toBeLessThanOrEqual(0);
+  const at = `at ${width}x${height} ${where}`;
+  expect(box.left, `left edge ${at}`).toBeGreaterThanOrEqual(0);
+  expect(box.right, `right edge ${at}`).toBeLessThanOrEqual(width);
+  expect(box.top, `top edge ${at}`).toBeGreaterThanOrEqual(0);
+  expect(box.bottom, `bottom edge ${at}`).toBeLessThanOrEqual(height);
+  expect(box.overflow, `overflow ${at}`).toBeLessThanOrEqual(0);
 }
 
 for (const { name, slot, controls } of OVERLAYS) {
@@ -359,18 +382,18 @@ for (const { name, slot, controls } of OVERLAYS) {
   });
 
   test(`${name} fits the screen`, async ({ page }) => {
-    for (const width of [390, 360]) {
-      await page.setViewportSize({ width, height: 844 });
+    for (const screen of SCREENS) {
+      await page.setViewportSize(screen);
       await open(page);
       const popup = await openOverlay(page, name, slot);
-      await expectOnScreen(popup, width);
+      await expectOnScreen(popup, screen);
       await closeOverlay(page, popup);
     }
   });
 }
 
-const openCalendar = (page: Page) =>
-  openOverlay(page, "calendar", "popover-content");
+const openCalendar = (page: Page, block?: ScrollLogicalPosition) =>
+  openOverlay(page, "calendar", "popover-content", block);
 
 test("calendar sizes", async ({ page }) => {
   await open(page);
@@ -440,7 +463,7 @@ test("month and year dropdown sizes", async ({ page }) => {
       }),
     ).toBe(true);
   }
-  await expectOnScreen(popup, 390);
+  await expectOnScreen(popup, FULL);
   await closeOverlay(page, popup);
 });
 
@@ -470,17 +493,21 @@ for (const { name, slot, button } of [
     const box = (await last.boundingBox())!;
     expect(box.y).toBeGreaterThanOrEqual(0);
     expect(box.y + box.height).toBeLessThanOrEqual(844);
-    await expectOnScreen(popup, 390);
+    await expectOnScreen(popup, FULL);
   });
 }
 
+// The button can be anywhere on the screen when it is tapped. In the middle of a
+// short one there is room for the calendar neither below nor above it.
 test("calendar fits the screen", async ({ page }) => {
-  for (const width of [390, 360]) {
-    await page.setViewportSize({ width, height: 844 });
+  for (const screen of SCREENS) {
+    await page.setViewportSize(screen);
     await open(page);
-    const popup = await openCalendar(page);
-    await expectOnScreen(popup, width);
-    await closeOverlay(page, popup);
+    for (const block of ["start", "center", "end"] as const) {
+      const popup = await openCalendar(page, block);
+      await expectOnScreen(popup, screen, `button at ${block}`);
+      await closeOverlay(page, popup);
+    }
   }
 });
 
@@ -504,7 +531,7 @@ test("toast button size", async ({ page }) => {
     ["Show undo", "Cardio session deleted", 1],
   ] as const) {
     const toast = await raiseToast(page, button, title);
-    await expectOnScreen(toast, 390);
+    await expectOnScreen(toast, FULL);
     const buttons = await measure(
       page,
       `[data-sonner-toast]:has-text("${title}") button`,
