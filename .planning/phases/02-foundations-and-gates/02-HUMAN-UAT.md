@@ -43,8 +43,14 @@ result: [pending]
 
 ### 5. Drawer
 expected: the focused field stays above the keyboard; swiping down closes the drawer
-evidence: a touch swipe down closed it in Chromium. Both fields take focus in WebKit.
-missing: **the keyboard. No tool here can show it, so this is the one check with no evidence.**
+evidence: **Found and fixed 2027-01-01:** the drawer did nothing when the keyboard opened, so its fields
+and buttons sat behind it. It now uses Base UI's `Drawer.VirtualKeyboardProvider`. With a simulated
+keyboard, the field in use and "Add session" stay above it in both engines, at two iPhone sizes. A
+touch swipe down closes the drawer in Chromium. Base UI's maintainers report that tapping a field works
+on iOS 26.6 and 27.0 (mui/base-ui#6688).
+missing: the real keyboard. iPhone Mirroring was tried and could not reach the phone.
+watch: #6688 is an open bug in 1.10.0. A field focused by code, not by a tap, can push the drawer off
+screen. Use `focus({ preventScroll: true })` in a drawer until it is fixed.
 result: [pending]
 
 ## Summary
