@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-06-PLAN.md
-last_updated: "2027-01-01T18:09:27.529Z"
-last_activity: 2027-01-01 -- Completed 02-06 (overlays, calendar, messages)
+stopped_at: Completed 02-07-PLAN.md
+last_updated: "2027-01-02T06:35:00.000Z"
+last_activity: 2027-01-01 -- Completed 02-07 (release check on and proven)
 progress:
   total_phases: 10
   completed_phases: 0
   total_plans: 13
-  completed_plans: 11
+  completed_plans: 12
   percent: 0
 ---
 
@@ -26,12 +26,12 @@ See: .planning/PROJECT.md (updated 2026-12-29)
 ## Current Position
 
 Phase: 02 (foundations-and-gates) — EXECUTING
-Plan: 7 of 8
-Plans complete: 6 of 8
+Plan: 8 of 8, waiting for the user's iPhone (02-HUMAN-UAT.md)
+Plans complete: 7 of 8
 Phase 01: 5 of 5 plans, verified 5/5, open for one user action (01-HUMAN-UAT.md)
-Last activity: 2027-01-01 -- Completed 02-06 (overlays, calendar, messages)
+Last activity: 2027-01-01 -- Completed 02-07 (release check on and proven)
 
-Progress: [████████░░] 75% of Phase 2 plans
+Progress: [█████████░] 88% of Phase 2 plans
 
 Live at https://macroweek-mu.vercel.app, region `iad1`. Each plan has a SUMMARY with its deviations.
 
@@ -108,6 +108,7 @@ Recent decisions affecting current work:
 - [Phase 02-04]: The font-heading token maps to Geist like font-sans, so library titles stay Geist
 - [Phase 02-05]: The tabs line variant is removed, because its selected state cannot be inverted
 - [Phase 02-06]: The drawer swipe handle is on by default, and the outline button sets its own text colour
+- [Phase 02-07]: Releases are held by a Vercel Deployment Check on `gate`; no deploy token exists in GitHub
 
 ### Pending Todos
 
@@ -122,8 +123,6 @@ None yet.
 - **Date correctness is risk #1.** Phone + gym + evening sits inside the broken 19:00–midnight window every day, and the bug produces plausible-but-wrong numbers rather than a crash. Structural defence lands in Phase 2 (branded `IsoDate`, TZ test matrix, CI greps); the SQL-side CHECK lands in Phase 4.
 - **Later DDL has never been executed.** Migration 0001 is live and was re-tested 2026-12-31 on Postgres 17 as the runtime roles: `service_role` can upsert but not delete, `anon` and `authenticated` can neither read nor write. (The first local test ran as the table owner and missed a missing `service_role` grant. Always `set role` to the runtime role.) Still unverified: the `week_start` CHECK and the composite-PK `onConflict` column lists, which arrive in Phase 4+.
 - **The remote migration ledger is EMPTY — first `supabase db push` will abort (WR-06).** `supabase_migrations.schema_migrations` does not exist on project `wejtecngymkmmiqdaeja`: migration 0001 was applied through the Management API query endpoint, not `db push`, so nothing recorded it. The next real `db push` after linking will replay `0001_keep_alive.sql`, hit `42P07 relation "keep_alive" already exists`, and abort — taking any queued `0002_*` with it. A ledger row was deliberately NOT fabricated: a wrong entry is worse than none, because it would make `db push` silently skip a migration that never ran. **Resolve before the first Phase 4 migration**, by either (a) linking and reconciling with `supabase migration repair --status applied 0001`, or (b) dropping `public.keep_alive` on the remote and letting a clean `db push` recreate it (safe — the table holds one disposable heartbeat row). Note also that `0001_` is not the CLI's conventional 14-digit timestamp version format; confirm `supabase migration list` recognises it while reconciling.
-- **`globals.css` does not implement the documented dark-mode contract (WR-03).** Uses `prefers-color-scheme` rather than `@custom-variant dark (&:is(.dark *))`, hex rather than oklch, and defines no `--chart-1..5`. Phase 2: replace the media block, do not add alongside it, or OS dark mode will override an explicit light theme.
-- **The 24.15 Node floor exists only in prose (WR-09).** `engines.node` is `24.x` and `.nvmrc` is `24`, so both allow 24.0. Tighten both when Phase 2 adds the CI check that compares them.
 - **No Content-Security-Policy yet.** `nosniff`, frame denial and a referrer policy are set in `next.config.ts` (2026-12-31). A CSP is not in any phase's criteria. Add it to Phase 10, once the theme script and OAuth redirect exist to write it against.
 - **Signup-disable ordering trap (Phase 3).** Sign in once with your own Google account *before* disabling "Allow new users to sign up", or you lock yourself out of your own app.
 - **No automated gate verifies that the numbers are right.** Nothing checks that Tuesday's cardio shows up under Tuesday. Once a week, compare what the app says against what you remember doing — this is part of the phase-verification ritual for Phases 5 and 6, not a backlog item.
@@ -178,5 +177,5 @@ The monitor half of criterion 3 is met by `.github/workflows/uptime.yml`: `gh ru
 ## Session Continuity
 
 Last session: 2027-01-01T18:09:27.521Z
-Stopped at: Completed 02-06-PLAN.md
+Stopped at: Completed 02-07-PLAN.md
 Resume file: None

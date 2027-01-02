@@ -109,7 +109,7 @@ Plans:
 
 **Wave 6** *(blocked on Wave 5 completion)*
 
-- [ ] 02-07-PLAN.md — Vercel release check and proof that it blocks (user checkpoint, D-12)
+- [x] 02-07-PLAN.md — Vercel release check and proof that it blocks (user checkpoint, D-12)
 - [ ] 02-08-PLAN.md — iPhone checks on the live site (user checkpoint)
 **UI hint**: yes
 
@@ -277,7 +277,7 @@ Phase 9 depends only on Phase 2 and may be pulled earlier if wanted, but is sche
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Scaffold and first deploy | 5/5 | Verified, awaiting key replacement |  |
-| 2. Foundations and gates | 6/8 | In Progress | - |
+| 2. Foundations and gates | 7/8 | In Progress | - |
 | 3. Sign in and stay signed in | 0/TBD | Not started | - |
 | 4. Week shell and targets | 0/TBD | Not started | - |
 | 5. Log a day | 0/TBD | Not started | - |
